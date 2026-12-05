@@ -13,7 +13,7 @@ namespace EcoResiduos.Services
             _usuarios = usuarios;
         }
 
-        /// <summary>La primera vez que se ejecuta el programa no hay usuarios: se crean dos de prueba.</summary>
+        /// La primera vez que se ejecuta el programa no hay usuarios: se crean dos de prueba.
         public void CrearUsuariosPorDefecto()
         {
             if (_usuarios.Count > 0) return;
@@ -40,8 +40,17 @@ namespace EcoResiduos.Services
             if (string.IsNullOrWhiteSpace(nombreUsuario) || string.IsNullOrEmpty(contrasena))
                 throw new ValidacionException("Escriba el usuario y la contraseña.");
 
-            Usuario? usuario = _usuarios.GetAll().Find(u =>
-                u.NombreUsuario.Equals(nombreUsuario.Trim(), StringComparison.OrdinalIgnoreCase));
+            // Búsqueda lineal del usuario por su nombre (sin importar mayúsculas)
+            string nombre = nombreUsuario.Trim();
+            Usuario? usuario = null;
+            foreach (Usuario u in _usuarios.GetAll())
+            {
+                if (u.NombreUsuario.Equals(nombre, StringComparison.OrdinalIgnoreCase))
+                {
+                    usuario = u;
+                    break;
+                }
+            }
 
             if (usuario == null || !usuario.VerificarContrasena(contrasena))
                 throw new AutenticacionException("Usuario o contraseña incorrectos.");

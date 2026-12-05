@@ -21,10 +21,15 @@ namespace EcoResiduos.Domain
         public abstract bool PuedeRegistrarRecolecciones { get; }
         public abstract bool PuedeVerAnalisis { get; }
 
-        public void EstablecerContrasena(string contrasena) => HashContrasena = CalcularHash(contrasena);
+        public void EstablecerContrasena(string contrasena)
+        {
+            HashContrasena = CalcularHash(contrasena);
+        }
 
-        public bool VerificarContrasena(string contrasena) =>
-            string.Equals(HashContrasena, CalcularHash(contrasena), StringComparison.OrdinalIgnoreCase);
+        public bool VerificarContrasena(string contrasena)
+        {
+            return string.Equals(HashContrasena, CalcularHash(contrasena), StringComparison.OrdinalIgnoreCase);
+        }
 
         public static string CalcularHash(string texto)
         {
@@ -32,7 +37,10 @@ namespace EcoResiduos.Domain
             return Convert.ToHexString(hash);
         }
 
-        public static Usuario Create(string textCsv) => Deserialize(textCsv);
+        public static Usuario Create(string textCsv)
+        {
+            return Deserialize(textCsv);
+        }
 
         public static Usuario Deserialize(string textCsv)
         {
@@ -52,25 +60,54 @@ namespace EcoResiduos.Domain
             return usuario;
         }
 
-        public static string Serialize(Usuario u) =>
-            string.Join(Formato.Separador, u.Id, u.Rol, u.NombreUsuario, u.NombreCompleto, u.HashContrasena);
+        public static string Serialize(Usuario u)
+        {
+            return string.Join(Formato.Separador, u.Id, u.Rol, u.NombreUsuario, u.NombreCompleto, u.HashContrasena);
+        }
 
-        public override string ToString() => $"{NombreCompleto} ({Rol})";
+        public override string ToString()
+        {
+            return $"{NombreCompleto} ({Rol})";
+        }
     }
 
     public class Administrador : Usuario
     {
-        public override string Rol => "Administrador";
-        public override bool PuedeConfigurar => true;
-        public override bool PuedeRegistrarRecolecciones => true;
-        public override bool PuedeVerAnalisis => true;
+        public override string Rol
+        {
+            get { return "Administrador"; }
+        }
+        public override bool PuedeConfigurar
+        {
+            get { return true; }
+        }
+        public override bool PuedeRegistrarRecolecciones
+        {
+            get { return true; }
+        }
+        public override bool PuedeVerAnalisis
+        {
+            get { return true; }
+        }
     }
 
     public class Operario : Usuario
     {
-        public override string Rol => "Operario";
-        public override bool PuedeConfigurar => false;
-        public override bool PuedeRegistrarRecolecciones => true;
-        public override bool PuedeVerAnalisis => false;
+        public override string Rol
+        {
+            get { return "Operario"; }
+        }
+        public override bool PuedeConfigurar
+        {
+            get { return false; }
+        }
+        public override bool PuedeRegistrarRecolecciones
+        {
+            get { return true; }
+        }
+        public override bool PuedeVerAnalisis
+        {
+            get { return false; }
+        }
     }
 }

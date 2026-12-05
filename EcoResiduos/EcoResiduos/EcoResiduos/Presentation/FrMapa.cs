@@ -28,8 +28,8 @@ namespace EcoResiduos.Presentation
         /// </summary>
         private readonly Dictionary<long, List<Contenedor>> _vaciarPorParada = new Dictionary<long, List<Contenedor>>();
 
-        /// <summary>Huella de los datos con los que se calculó la pantalla; si cambia, el mapa se actualiza al volver.</summary>
-        private int _firmaDatos;
+        /// <summary>Versión de los datos con los que se calculó la pantalla; si cambia, el mapa se actualiza al volver.</summary>
+        private int _versionDatos;
 
         // ---- Estado de la animación del carrito ----
         private List<Coordenada> _camino = new List<Coordenada>();   // puntos (en metros) por donde pasa
@@ -67,16 +67,12 @@ namespace EcoResiduos.Presentation
 
         /// <summary>
         /// Al volver a esta ventana se actualiza sola: si en otra ventana cambiaron los contenedores,
-        /// las ubicaciones, las vías o el reloj, se vuelve a armar el grafo y la prioridad.
+        /// las ubicaciones o las vías, se vuelve a armar el grafo y la prioridad.
         /// La ruta calculada se descarta porque ya no corresponde a los datos nuevos.
         /// </summary>
         private void FrMapa_Activated(object? sender, EventArgs e)
         {
-            if (Animando || _firmaDatos == FirmaDatos())
-            {
-                panelMapa.Invalidate();   // por si se calcularon o quitaron ubicaciones óptimas
-                return;
-            }
+            if (Animando || _versionDatos == VersionDatos()) return;
 
             try
             {
@@ -93,25 +89,13 @@ namespace EcoResiduos.Presentation
             }
         }
 
-        /// <summary>Resume en un número los datos que usa el mapa (reloj, ubicaciones, vías y contenedores).</summary>
-        private int FirmaDatos()
+        /// <summary>
+        /// Suma los contadores de cambios de las ubicaciones, las vías y los contenedores.
+        /// Cada vez que otra ventana agrega, actualiza o elimina algo, la suma crece.
+        /// </summary>
+        private int VersionDatos()
         {
-            HashCode firma = new HashCode();
-            firma.Add(_ctx.Reloj);
-            foreach (PuntoRecoleccion p in _ctx.Puntos.GetAll())
-            {
-                firma.Add(p.Id); firma.Add(p.Tipo); firma.Add(p.X); firma.Add(p.Y); firma.Add(p.Nombre);
-            }
-            foreach (Via v in _ctx.Vias.GetAll())
-            {
-                firma.Add(v.Id); firma.Add(v.OrigenId); firma.Add(v.DestinoId); firma.Add(v.DistanciaMetros);
-            }
-            foreach (Contenedor c in _ctx.Contenedores.GetAll())
-            {
-                firma.Add(c.Id); firma.Add(c.PuntoId); firma.Add(c.Tipo);
-                firma.Add(c.CapacidadLitros); firma.Add(c.NivelLitros); firma.Add(c.TasaBaseLitrosHora);
-            }
-            return firma.ToHashCode();
+            return _ctx.Puntos.Version + _ctx.Vias.Version + _ctx.Contenedores.Version;
         }
 
         private bool Animando
@@ -125,26 +109,21 @@ namespace EcoResiduos.Presentation
         private void Recalcular()
         {
             _prioridad = ServicioPrioridad.Priorizar(_ctx.Contenedores.GetAll(), _ctx.Puntos.GetById, _ctx.Reloj);
-            dgvPrioridad.DataSource = _prioridad
-                .Select(i => new
-                {
-                    Orden = i.Posicion,
-                    i.Contenedor.Id,
-                    Punto = i.Punto.Nombre,
-                    Tipo = Formato.Nombre(i.Contenedor.Tipo),
-                    Llenado = i.Contenedor.Porcentaje.ToString("0") + " %",
-                    SeLlenaEn = double.IsInfinity(i.HorasParaLlenarse) ? "> 1 semana" : i.HorasParaLlenarse.ToString("0.0") + " h",
-                    EnRuta = i.EnRuta ? "Sí" : "No",
-                    i.Motivo
-                })
-                .ToList();
-            // El motivo se ve completo; las demás columnas se reparten el resto del ancho.
-            if (dgvPrioridad.Columns.Contains("Motivo"))
-                dgvPrioridad.Columns["Motivo"]!.AutoSizeMode = DataGridViewAutoSizeColumnMode.AllCells;
+            dgvPrioridad.Rows.Clear();
+            foreach (ItemPrioridad i in _prioridad)
+            {
+                string seLlenaEn = i.HorasParaLlenarse.ToString("0.0") + " h";
+                if (double.IsInfinity(i.HorasParaLlenarse)) seLlenaEn = "> 1 semana";
+                string enRuta = "No";
+                if (i.EnRuta) enRuta = "Sí";
+
+                dgvPrioridad.Rows.Add(i.Posicion, i.Contenedor.Id, i.Punto.Nombre, Formato.Nombre(i.Contenedor.Tipo),
+                                      i.Contenedor.Porcentaje.ToString("0") + " %", seLlenaEn, enRuta, i.Motivo);
+            }
             lblReloj.Text = Formato.Nombre(_ctx.Reloj.DayOfWeek) + " " + _ctx.Reloj.ToString("dd/MM/yyyy  HH:mm");
             MostrarResumen();
             panelMapa.Actualizar(_ctx, _ruta);
-            _firmaDatos = FirmaDatos();
+            _versionDatos = VersionDatos();
         }
 
         /// <summary>Contenedores que se vacían en la parada (los guardados al calcular la ruta).</summary>
@@ -481,25 +460,25 @@ namespace EcoResiduos.Presentation
             Color colorCirculo = Color.FromArgb(205, 212, 207);
             if (paso.Estado == EstadoPaso.Hecho) colorCirculo = Tema.Verde;
             if (paso.Estado == EstadoPaso.Actual) colorCirculo = Tema.Ambar;
-            Rectangle circulo = new Rectangle(r.Left + Tema.Px(10), r.Top + Tema.Px(5), Tema.Px(24), Tema.Px(24));
+            Rectangle circulo = new Rectangle(r.Left + 10, r.Top + 5, 24, 24);
             using (SolidBrush pincelCirculo = new SolidBrush(colorCirculo))
                 g.FillEllipse(pincelCirculo, circulo);
 
             string numero = paso.Estado == EstadoPaso.Hecho ? "✓" : paso.Numero;
-            using (Font fuenteNumero = Tema.Fuente(8.5F, FontStyle.Bold))
+            using (Font fuenteNumero = new Font("Segoe UI", 8.5F, FontStyle.Bold))
             {
                 SizeF t = g.MeasureString(numero, fuenteNumero);
                 g.DrawString(numero, fuenteNumero, Brushes.White,
                              circulo.X + (circulo.Width - t.Width) / 2, circulo.Y + (circulo.Height - t.Height) / 2);
             }
 
-            using (Font fuenteTitulo = Tema.Fuente(9.5F, FontStyle.Bold))
-            using (Font fuenteDetalle = Tema.Fuente(8.25F))
+            using (Font fuenteTitulo = new Font("Segoe UI", 9.5F, FontStyle.Bold))
+            using (Font fuenteDetalle = new Font("Segoe UI", 8.25F))
             using (SolidBrush pincelTitulo = new SolidBrush(Tema.Texto))
             using (SolidBrush pincelDetalle = new SolidBrush(Tema.TextoSuave))
             {
-                g.DrawString(paso.Titulo, fuenteTitulo, pincelTitulo, r.Left + Tema.Px(44), r.Top + Tema.Px(1));
-                g.DrawString(paso.Detalle, fuenteDetalle, pincelDetalle, r.Left + Tema.Px(44), r.Top + Tema.Px(17));
+                g.DrawString(paso.Titulo, fuenteTitulo, pincelTitulo, r.Left + 44, r.Top + 1);
+                g.DrawString(paso.Detalle, fuenteDetalle, pincelDetalle, r.Left + 44, r.Top + 17);
             }
         }
 
@@ -541,7 +520,7 @@ namespace EcoResiduos.Presentation
             if (dgvPrioridad.CurrentRow == null || Animando) return;
             try
             {
-                long id = Convert.ToInt64(dgvPrioridad.CurrentRow.Cells["Id"].Value);
+                long id = Convert.ToInt64(dgvPrioridad.CurrentRow.Cells[1].Value);   // columna Id
                 Contenedor? contenedor = _ctx.Contenedores.GetById(id);
                 if (contenedor == null) throw new ValidacionException("No existe el contenedor " + id + ".");
                 long operario = Sesion.UsuarioActual != null ? Sesion.UsuarioActual.Id : 0;
@@ -561,10 +540,12 @@ namespace EcoResiduos.Presentation
         /// <summary>Pinta las filas: rojo = más del 80 %, amarillo = entra a la ruta.</summary>
         private void dgvPrioridad_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
         {
-            if (e.RowIndex < 0 || !dgvPrioridad.Columns.Contains("Motivo") || e.CellStyle == null) return;
-            object? motivo = dgvPrioridad.Rows[e.RowIndex].Cells["Motivo"].Value;
-            object? enRuta = dgvPrioridad.Rows[e.RowIndex].Cells["EnRuta"].Value;
-            if (motivo is string texto && texto.StartsWith(ServicioPrioridad.MotivoObligatorio)) e.CellStyle.BackColor = Color.FromArgb(253, 226, 226);
+            if (e.RowIndex < 0 || e.CellStyle == null) return;
+            object? enRuta = dgvPrioridad.Rows[e.RowIndex].Cells[6].Value;   // columna EnRuta
+            object? motivo = dgvPrioridad.Rows[e.RowIndex].Cells[7].Value;   // columna Motivo
+            string texto = "";
+            if (motivo is string) texto = (string)motivo;
+            if (texto.StartsWith(ServicioPrioridad.MotivoObligatorio)) e.CellStyle.BackColor = Color.FromArgb(253, 226, 226);
             else if (Equals(enRuta, "Sí")) e.CellStyle.BackColor = Color.FromArgb(255, 246, 214);
         }
     }

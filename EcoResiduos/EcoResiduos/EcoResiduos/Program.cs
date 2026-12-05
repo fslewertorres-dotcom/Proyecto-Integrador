@@ -15,7 +15,7 @@ namespace EcoResiduos
 
             // Cualquier excepción que se escape de un evento se muestra en un mensaje en vez de cerrar el programa.
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
-            Application.ThreadException += (s, e) => Tool.MostrarError(e.Exception);
+            Application.ThreadException += Application_ThreadException;
 
             try
             {
@@ -48,6 +48,12 @@ namespace EcoResiduos
                 Sesion.Cerrar();
                 if (!volverAlLogin) return;
             }
+        }
+
+        /// <summary>Muestra el error que se escapó de un evento sin cerrar el programa.</summary>
+        private static void Application_ThreadException(object? sender, ThreadExceptionEventArgs e)
+        {
+            Tool.MostrarError(e.Exception);
         }
     }
 }

@@ -15,9 +15,6 @@ namespace EcoResiduos.Domain
             Ancho = ancho;
             Alto = alto;
         }
-
-        public double CentroX { get { return X + Ancho / 2; } }
-        public double CentroY { get { return Y + Alto / 2; } }
     }
 
     /// <summary>Una casa del conjunto: su número, la hilera, la vía a la que da y su lote.</summary>
@@ -53,8 +50,8 @@ namespace EcoResiduos.Domain
 
     /// <summary>
     /// Geometría fija del conjunto (96 casas de 6 × 16 m en 8 hileras de 12, 4 vías internas).
-    /// Los puntos de recolección y las vías del grafo están en los .txt; aquí solo está lo que se dibuja
-    /// y lo que usa el cálculo de la ubicación óptima.
+    /// Los puntos de recolección y las vías del grafo están en los .txt; aquí solo está la geometría
+    /// que se dibuja en el mapa.
     /// </summary>
     public static class PlanoConjunto
     {
@@ -72,7 +69,6 @@ namespace EcoResiduos.Domain
         public static readonly Rectangulo ViaPrincipal = new Rectangulo(0, 0, 8, 160);
         public static readonly Rectangulo Sendero = new Rectangulo(80, 16, 4, 120);
 
-        public static readonly Rectangulo[] Hileras = CrearHileras();
         public static readonly Casa[] Casas = CrearCasas();
 
         public static readonly ZonaComun[] ZonasComunes =
@@ -86,14 +82,6 @@ namespace EcoResiduos.Domain
         public static Rectangulo ViaInterna(int indice)
         {
             return new Rectangulo(8, YVias[indice] - 3, 74, 6);
-        }
-
-        private static Rectangulo[] CrearHileras()
-        {
-            Rectangulo[] hileras = new Rectangulo[YHileras.Length];
-            for (int i = 0; i < YHileras.Length; i++)
-                hileras[i] = new Rectangulo(8, YHileras[i], FrenteCasa * CasasPorHilera, FondoCasa);
-            return hileras;
         }
 
         private static Casa[] CrearCasas()

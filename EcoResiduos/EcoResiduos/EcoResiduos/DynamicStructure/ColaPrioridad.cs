@@ -1,15 +1,12 @@
 namespace EcoResiduos.DynamicStructure
 {
-    /// <summary>
+  
     /// Cola de prioridad implementada como MIN-HEAP binario sobre un arreglo.
     /// Sale primero el elemento con MENOR prioridad (menos horas para llenarse = más urgente).
-    ///
-    /// Para el nodo en la posición i:  padre = (i-1)/2,  hijo izquierdo = 2i+1,  hijo derecho = 2i+2.
-    ///
-    /// Complejidad:  Encolar O(log n) · Desencolar O(log n) · VerPrimero O(1).
+
     /// Se prefirió a una lista ordenada (insertar O(n)) porque los contenedores cambian de prioridad
     /// todo el tiempo y Dijkstra también la usa muchas veces.
-    /// </summary>
+   
     public class ColaPrioridad<T>
     {
         private T[] _elementos;
@@ -23,8 +20,15 @@ namespace EcoResiduos.DynamicStructure
             _prioridades = new double[capacidadInicial];
         }
 
-        public int Count => _count;
-        public bool IsEmpty => _count == 0;
+        public int Count
+        {
+            get { return _count; }
+        }
+
+        public bool IsEmpty
+        {
+            get { return _count == 0; }
+        }
 
         public void Encolar(T elemento, double prioridad)
         {
@@ -35,7 +39,11 @@ namespace EcoResiduos.DynamicStructure
             _count++;
         }
 
-        public T Desencolar() => Desencolar(out _);
+        public T Desencolar()
+        {
+            double prioridad;
+            return Desencolar(out prioridad);
+        }
 
         public T Desencolar(out double prioridad)
         {
@@ -51,13 +59,7 @@ namespace EcoResiduos.DynamicStructure
             return primero;
         }
 
-        public T VerPrimero()
-        {
-            if (_count == 0) throw new InvalidOperationException("La cola de prioridad está vacía.");
-            return _elementos[0];
-        }
-
-        /// <summary>Sube el elemento mientras sea menor que su padre.</summary>
+        /// Sube el elemento mientras sea menor que su padre.
         private void Subir(int i)
         {
             while (i > 0)
@@ -69,7 +71,7 @@ namespace EcoResiduos.DynamicStructure
             }
         }
 
-        /// <summary>Baja el elemento mientras alguno de sus hijos sea menor.</summary>
+        /// Baja el elemento mientras alguno de sus hijos sea menor.
         private void Bajar(int i)
         {
             while (true)

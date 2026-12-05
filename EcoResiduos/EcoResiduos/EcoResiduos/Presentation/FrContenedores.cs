@@ -17,34 +17,38 @@ namespace EcoResiduos.Presentation
             cbTipo.DataSource = Enum.GetValues<TipoResiduo>();
             cbPunto.DisplayMember = nameof(PuntoRecoleccion.Nombre);
             cbPunto.ValueMember = nameof(PuntoRecoleccion.Id);
-            cbPunto.DataSource = _ctx.Puntos.GetAll().Where(p => p.TieneContenedores).ToList();
+            // Solo los puntos que pueden tener contenedores
+            List<PuntoRecoleccion> puntos = new List<PuntoRecoleccion>();
+            foreach (PuntoRecoleccion p in _ctx.Puntos.GetAll())
+            {
+                if (p.TieneContenedores) puntos.Add(p);
+            }
+            cbPunto.DataSource = puntos;
             CargarTabla();
             if (_ctx.Contenedores.Count == 0) Limpiar();
+            else dgvContenedores_SelectionChanged(dgvContenedores, EventArgs.Empty);   // muestra la fila seleccionada
         }
 
         private void CargarTabla()
         {
             _cargando = true;
-            dgvContenedores.DataSource = _ctx.Contenedores.GetAll()
-                .Select(c => new
-                {
-                    c.Id,
-                    Punto = _ctx.Puntos.GetById(c.PuntoId)?.Nombre ?? "¿?",
-                    Tipo = Formato.Nombre(c.Tipo),
-                    Capacidad = c.CapacidadLitros,
-                    Nivel = Math.Round(c.NivelLitros, 1),
-                    Llenado = $"{c.Porcentaje:0} %",
-                    TasaBase = c.TasaBaseLitrosHora
-                })
-                .ToList();
-            Tema.AjustarColumnas(dgvContenedores, "Punto", "Tipo");
+            dgvContenedores.Rows.Clear();
+            foreach (Contenedor c in _ctx.Contenedores.GetAll())
+            {
+                string punto = "¿?";
+                PuntoRecoleccion? p = _ctx.Puntos.GetById(c.PuntoId);
+                if (p != null) punto = p.Nombre;
+
+                dgvContenedores.Rows.Add(c.Id, punto, Formato.Nombre(c.Tipo), c.CapacidadLitros,
+                                         Math.Round(c.NivelLitros, 1), $"{c.Porcentaje:0} %", c.TasaBaseLitrosHora);
+            }
             _cargando = false;
         }
 
         private void dgvContenedores_SelectionChanged(object? sender, EventArgs e)
         {
             if (_cargando || dgvContenedores.CurrentRow == null) return;
-            long id = Convert.ToInt64(dgvContenedores.CurrentRow.Cells["Id"].Value);
+            long id = Convert.ToInt64(dgvContenedores.CurrentRow.Cells[0].Value);
             Contenedor? c = _ctx.Contenedores.GetById(id);
             if (c == null) return;
 
@@ -79,15 +83,17 @@ namespace EcoResiduos.Presentation
             return valido;
         }
 
-        private Contenedor LeerFormulario() => new()
+        private Contenedor LeerFormulario()
         {
-            Id = (long)numId.Value,
-            PuntoId = (long)cbPunto.SelectedValue!,
-            Tipo = (TipoResiduo)cbTipo.SelectedItem!,
-            CapacidadLitros = (double)numCapacidad.Value,
-            NivelLitros = (double)numNivel.Value,
-            TasaBaseLitrosHora = (double)numTasa.Value
-        };
+            Contenedor c = new Contenedor();
+            c.Id = (long)numId.Value;
+            c.PuntoId = (long)cbPunto.SelectedValue!;
+            c.Tipo = (TipoResiduo)cbTipo.SelectedItem!;
+            c.CapacidadLitros = (double)numCapacidad.Value;
+            c.NivelLitros = (double)numNivel.Value;
+            c.TasaBaseLitrosHora = (double)numTasa.Value;
+            return c;
+        }
 
         private void btnAgregar_Click(object? sender, EventArgs e)
         {
@@ -124,7 +130,17 @@ namespace EcoResiduos.Presentation
             {
                 if (!_ctx.Contenedores.Exist(id))
                     throw new ValidacionException($"No existe un contenedor con el Id {id}.");
-                if (_ctx.Recolecciones.GetAll().Find(r => r.ContenedorId == id) != null)
+                // Si el contenedor aparece en el histórico no se puede borrar
+                bool tieneRecolecciones = false;
+                foreach (Recoleccion r in _ctx.Recolecciones.GetAll())
+                {
+                    if (r.ContenedorId == id)
+                    {
+                        tieneRecolecciones = true;
+                        break;
+                    }
+                }
+                if (tieneRecolecciones)
                     throw new ValidacionException("El contenedor tiene recolecciones en el histórico; no se puede eliminar.");
 
                 if (!Tool.Confirmar($"¿Eliminar el contenedor {id}?")) return;
@@ -138,7 +154,10 @@ namespace EcoResiduos.Presentation
             }
         }
 
-        private void btnLimpiar_Click(object? sender, EventArgs e) => Limpiar();
+        private void btnLimpiar_Click(object? sender, EventArgs e)
+        {
+            Limpiar();
+        }
 
         private void Limpiar()
         {

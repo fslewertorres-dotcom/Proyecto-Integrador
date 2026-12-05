@@ -23,6 +23,10 @@ namespace EcoResiduos.Presentation
             pnlTabla = new Panel();
             lblTablaTitulo = new Label();
             dgvUsuarios = new DataGridView();
+            colId = new DataGridViewTextBoxColumn();
+            colUsuario = new DataGridViewTextBoxColumn();
+            colNombre = new DataGridViewTextBoxColumn();
+            colRol = new DataGridViewTextBoxColumn();
             pnlFormulario = new Panel();
             lblFormTitulo = new Label();
             lblId = new Label();
@@ -98,10 +102,10 @@ namespace EcoResiduos.Presentation
             // 
             // dgvUsuarios
             // 
+            dgvUsuarios.Columns.AddRange(new DataGridViewColumn[] { colId, colUsuario, colNombre, colRol });
             dgvUsuarios.AllowUserToAddRows = false;
             dgvUsuarios.AllowUserToDeleteRows = false;
             dgvUsuarios.AllowUserToResizeRows = false;
-            dgvUsuarios.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvUsuarios.BackgroundColor = Color.White;
             dgvUsuarios.BorderStyle = BorderStyle.None;
             dgvUsuarios.Location = new Point(14, 44);
@@ -112,6 +116,34 @@ namespace EcoResiduos.Presentation
             dgvUsuarios.Size = new Size(588, 406);
             dgvUsuarios.Name = "dgvUsuarios";
             dgvUsuarios.SelectionChanged += dgvUsuarios_SelectionChanged;
+            // 
+            // colId
+            // 
+            colId.HeaderText = "Id";
+            colId.Name = "colId";
+            colId.ReadOnly = true;
+            colId.Width = 50;
+            // 
+            // colUsuario
+            // 
+            colUsuario.HeaderText = "Usuario";
+            colUsuario.Name = "colUsuario";
+            colUsuario.ReadOnly = true;
+            colUsuario.Width = 120;
+            // 
+            // colNombre
+            // 
+            colNombre.HeaderText = "Nombre";
+            colNombre.Name = "colNombre";
+            colNombre.ReadOnly = true;
+            colNombre.Width = 250;
+            // 
+            // colRol
+            // 
+            colRol.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            colRol.HeaderText = "Rol";
+            colRol.Name = "colRol";
+            colRol.ReadOnly = true;
             // 
             // pnlFormulario
             // 
@@ -179,7 +211,6 @@ namespace EcoResiduos.Presentation
             // cbRol
             // 
             cbRol.DropDownStyle = ComboBoxStyle.DropDownList;
-            cbRol.FlatStyle = FlatStyle.Flat;
             cbRol.Font = new Font("Segoe UI", 9.75F);
             cbRol.Location = new Point(138, 66);
             cbRol.Size = new Size(182, 25);
@@ -372,6 +403,10 @@ namespace EcoResiduos.Presentation
         private Panel pnlTabla;
         private Label lblTablaTitulo;
         private DataGridView dgvUsuarios;
+        private DataGridViewTextBoxColumn colId;
+        private DataGridViewTextBoxColumn colUsuario;
+        private DataGridViewTextBoxColumn colNombre;
+        private DataGridViewTextBoxColumn colRol;
         private Panel pnlFormulario;
         private Label lblFormTitulo;
         private Label lblId;

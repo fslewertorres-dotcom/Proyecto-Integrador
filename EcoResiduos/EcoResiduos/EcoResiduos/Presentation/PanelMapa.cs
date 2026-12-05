@@ -111,7 +111,6 @@ namespace EcoResiduos.Presentation
             DibujarCasas(g);
             DibujarGrafo(g);
             DibujarRuta(g);
-            DibujarGradiente(g);
             DibujarPuntos(g);
             DibujarCarrito(g);
             DibujarLeyenda(g);
@@ -144,7 +143,7 @@ namespace EcoResiduos.Presentation
             }
 
             // Entrada
-            using (Font fuente = Tema.Fuente(7.5F, FontStyle.Bold))
+            using (Font fuente = new Font("Segoe UI", 7.5F, FontStyle.Bold))
             using (SolidBrush pincel = new SolidBrush(Tema.VerdeOscuro))
             {
                 PointF entrada = APantalla(24, 152);   // a la derecha de la etiqueta "Acopio" para no montarse
@@ -154,7 +153,7 @@ namespace EcoResiduos.Presentation
 
         private void DibujarZonasSociales(Graphics g)
         {
-            using Font fuente = Tema.Fuente(8F, FontStyle.Bold);
+            using Font fuente = new Font("Segoe UI", 8F, FontStyle.Bold);
             foreach (ZonaComun zona in PlanoConjunto.ZonasComunes)
             {
                 Color relleno = Color.FromArgb(201, 232, 190);
@@ -269,30 +268,6 @@ namespace EcoResiduos.Presentation
             g.FillPolygon(pincel, new PointF[] { punta, izquierda, derecha });
         }
 
-        // ---------------------------------------------------------------- gradiente
-        private void DibujarGradiente(Graphics g)
-        {
-            if (_ctx == null) return;
-            if (_ctx.TrayectoriaGradiente.Count > 1)
-            {
-                using Pen lapiz = new Pen(Color.MediumVioletRed, 1.5f);
-                lapiz.DashStyle = DashStyle.Dot;
-                for (int i = 0; i < _ctx.TrayectoriaGradiente.Count - 1; i++)
-                {
-                    Coordenada a = _ctx.TrayectoriaGradiente[i];
-                    Coordenada b = _ctx.TrayectoriaGradiente[i + 1];
-                    g.DrawLine(lapiz, APantalla(a.X, a.Y), APantalla(b.X, b.Y));
-                }
-            }
-            using Font fuente = Tema.Fuente(7.5F, FontStyle.Bold);
-            foreach (Coordenada optimo in _ctx.UbicacionesOptimas)
-            {
-                PointF c = APantalla(optimo.X, optimo.Y);
-                g.FillPolygon(Brushes.MediumVioletRed, Estrella(c, 9, 4));
-                g.DrawString(optimo.Etiqueta, fuente, Brushes.MediumVioletRed, c.X + 9, c.Y + 2);
-            }
-        }
-
         // ---------------------------------------------------------------- puntos
         private void DibujarPuntos(Graphics g)
         {
@@ -310,8 +285,8 @@ namespace EcoResiduos.Presentation
                 }
             }
 
-            using Font fuente = Tema.Fuente(7F, FontStyle.Bold);
-            using Font fuenteNumero = Tema.Fuente(7.5F, FontStyle.Bold);
+            using Font fuente = new Font("Segoe UI", 7F, FontStyle.Bold);
+            using Font fuenteNumero = new Font("Segoe UI", 7.5F, FontStyle.Bold);
             foreach (PuntoRecoleccion punto in _ctx.Puntos.GetAll())
             {
                 PointF c = APantalla(punto.X, punto.Y);
@@ -386,7 +361,7 @@ namespace EcoResiduos.Presentation
             using (Pen borde = new Pen(Color.White, 2))
                 g.DrawRectangle(borde, caja.X, caja.Y, caja.Width, caja.Height);
 
-            using Font fuente = Tema.Fuente(7F, FontStyle.Bold);
+            using Font fuente = new Font("Segoe UI", 7F, FontStyle.Bold);
             SizeF t = g.MeasureString("Operario", fuente);
             RectangleF etiqueta = new RectangleF(c.X - t.Width / 2 - 3, caja.Y - t.Height - 3, t.Width + 6, t.Height);
             using (GraphicsPath camino = Redondeado(etiqueta, 3))
@@ -400,7 +375,7 @@ namespace EcoResiduos.Presentation
         {
             float y = Height - AltoLeyenda + 4;
             float x = 12;
-            using Font fuente = Tema.Fuente(7.5F);
+            using Font fuente = new Font("Segoe UI", 7.5F);
             using SolidBrush texto = new SolidBrush(Tema.TextoSuave);
 
             x = ItemLeyenda(g, x, y, Tema.Verde, "< 50 %", fuente, texto, true);
@@ -447,18 +422,6 @@ namespace EcoResiduos.Presentation
             camino.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
             camino.CloseFigure();
             return camino;
-        }
-
-        private static PointF[] Estrella(PointF centro, float rExterno, float rInterno)
-        {
-            PointF[] puntos = new PointF[10];
-            for (int i = 0; i < 10; i++)
-            {
-                double angulo = -Math.PI / 2 + i * Math.PI / 5;
-                float r = i % 2 == 0 ? rExterno : rInterno;
-                puntos[i] = new PointF(centro.X + r * (float)Math.Cos(angulo), centro.Y + r * (float)Math.Sin(angulo));
-            }
-            return puntos;
         }
 
         // ---------------------------------------------------------------- tooltip

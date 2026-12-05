@@ -11,9 +11,15 @@ namespace EcoResiduos.Domain
         public double Litros { get; set; }
         public long OperarioId { get; set; }
 
-        public double Kg => Litros * ConstantesModelo.DensidadKgPorLitro;
+        public double Kg
+        {
+            get { return Litros * ConstantesModelo.DensidadKgPorLitro; }
+        }
 
-        public static Recoleccion Create(string textCsv) => Deserialize(textCsv);
+        public static Recoleccion Create(string textCsv)
+        {
+            return Deserialize(textCsv);
+        }
 
         public static Recoleccion Deserialize(string textCsv)
         {
@@ -28,7 +34,9 @@ namespace EcoResiduos.Domain
             };
         }
 
-        public static string Serialize(Recoleccion r) =>
-            string.Join(Formato.Separador, r.Id, r.ContenedorId, Formato.Fecha(r.Fecha), Formato.Num(r.Litros), r.OperarioId);
+        public static string Serialize(Recoleccion r)
+        {
+            return string.Join(Formato.Separador, r.Id, r.ContenedorId, Formato.Fecha(r.Fecha), Formato.Num(r.Litros), r.OperarioId);
+        }
     }
 }

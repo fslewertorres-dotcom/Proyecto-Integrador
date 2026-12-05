@@ -20,9 +20,6 @@ namespace EcoResiduos.Presentation
             _servicio = new ServicioVias(_ctx);
             ConfigurarCombo(cbOrigen);
             ConfigurarCombo(cbDestino);
-            // La distancia se calcula sola cada vez que cambia el origen o el destino.
-            cbOrigen.SelectedIndexChanged += (s, e) => ActualizarDistancia();
-            cbDestino.SelectedIndexChanged += (s, e) => ActualizarDistancia();
             CargarTabla();
             Limpiar();
         }
@@ -32,30 +29,47 @@ namespace EcoResiduos.Presentation
             combo.DisplayMember = nameof(PuntoRecoleccion.Nombre);
             combo.ValueMember = nameof(PuntoRecoleccion.Id);
             // Cada combo necesita su propia lista; si comparten la misma, al cambiar uno cambia el otro.
-            combo.DataSource = _ctx.Puntos.GetAll().ToList();
+            List<PuntoRecoleccion> puntos = new List<PuntoRecoleccion>();
+            foreach (PuntoRecoleccion p in _ctx.Puntos.GetAll())
+            {
+                puntos.Add(p);
+            }
+            combo.DataSource = puntos;
         }
 
-        private string NombrePunto(long id) => _ctx.Puntos.GetById(id)?.Nombre ?? $"¿{id}?";
+        // La distancia se calcula sola cada vez que cambia el origen o el destino.
+        private void cbOrigen_SelectedIndexChanged(object? sender, EventArgs e)
+        {
+            ActualizarDistancia();
+        }
+
+        private void cbDestino_SelectedIndexChanged(object? sender, EventArgs e)
+        {
+            ActualizarDistancia();
+        }
+
+        private string NombrePunto(long id)
+        {
+            PuntoRecoleccion? p = _ctx.Puntos.GetById(id);
+            if (p == null) return $"¿{id}?";
+            return p.Nombre;
+        }
 
         private void CargarTabla()
         {
             _cargando = true;
-            dgvVias.DataSource = _ctx.Vias.GetAll()
-                .Select(v => new
-                {
-                    v.Id,
-                    Origen = NombrePunto(v.OrigenId),
-                    Destino = NombrePunto(v.DestinoId),
-                    Distancia = v.DistanciaMetros
-                })
-                .ToList();
+            dgvVias.Rows.Clear();
+            foreach (Via v in _ctx.Vias.GetAll())
+            {
+                dgvVias.Rows.Add(v.Id, NombrePunto(v.OrigenId), NombrePunto(v.DestinoId), v.DistanciaMetros);
+            }
             _cargando = false;
         }
 
         private void dgvVias_SelectionChanged(object? sender, EventArgs e)
         {
             if (_cargando || dgvVias.CurrentRow == null) return;
-            long id = Convert.ToInt64(dgvVias.CurrentRow.Cells["Id"].Value);
+            long id = Convert.ToInt64(dgvVias.CurrentRow.Cells[0].Value);
             Via? v = _ctx.Vias.GetById(id);
             if (v == null) return;
 
@@ -68,19 +82,25 @@ namespace EcoResiduos.Presentation
         /// <summary>Muestra la distancia entre el origen y el destino elegidos (solo lectura).</summary>
         private void ActualizarDistancia()
         {
-            if (cbOrigen.SelectedValue is long o && cbDestino.SelectedValue is long d && o != d
-                && _ctx.Puntos.Exist(o) && _ctx.Puntos.Exist(d))
-                txtDistancia.Text = _servicio.DistanciaEuclidiana(o, d).ToString("0.00") + " m";
-            else
-                txtDistancia.Text = "—";
+            txtDistancia.Text = "—";
+            if (cbOrigen.SelectedValue is long && cbDestino.SelectedValue is long)
+            {
+                long o = (long)cbOrigen.SelectedValue;
+                long d = (long)cbDestino.SelectedValue;
+                if (o != d && _ctx.Puntos.Exist(o) && _ctx.Puntos.Exist(d))
+                    txtDistancia.Text = _servicio.DistanciaEuclidiana(o, d).ToString("0.00") + " m";
+            }
         }
 
         // La distancia se pasa en 0 para que el servicio la calcule siempre con las coordenadas.
-        private Via LeerFormulario() =>
-            _servicio.Preparar((long)numId.Value,
-                               cbOrigen.SelectedValue is long o ? o : 0,
-                               cbDestino.SelectedValue is long d ? d : 0,
-                               0);
+        private Via LeerFormulario()
+        {
+            long origen = 0;
+            long destino = 0;
+            if (cbOrigen.SelectedValue is long) origen = (long)cbOrigen.SelectedValue;
+            if (cbDestino.SelectedValue is long) destino = (long)cbDestino.SelectedValue;
+            return _servicio.Preparar((long)numId.Value, origen, destino, 0);
+        }
 
         private void btnAgregar_Click(object? sender, EventArgs e)
         {
@@ -140,7 +160,10 @@ namespace EcoResiduos.Presentation
                                 "Vías", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
 
-        private void btnLimpiar_Click(object? sender, EventArgs e) => Limpiar();
+        private void btnLimpiar_Click(object? sender, EventArgs e)
+        {
+            Limpiar();
+        }
 
         private void Limpiar()
         {

@@ -23,6 +23,10 @@ namespace EcoResiduos.Presentation
             pnlTabla = new Panel();
             lblTablaTitulo = new Label();
             dgvVias = new DataGridView();
+            colId = new DataGridViewTextBoxColumn();
+            colOrigen = new DataGridViewTextBoxColumn();
+            colDestino = new DataGridViewTextBoxColumn();
+            colDistancia = new DataGridViewTextBoxColumn();
             pnlFormulario = new Panel();
             lblFormTitulo = new Label();
             lblId = new Label();
@@ -94,10 +98,10 @@ namespace EcoResiduos.Presentation
             // 
             // dgvVias
             // 
+            dgvVias.Columns.AddRange(new DataGridViewColumn[] { colId, colOrigen, colDestino, colDistancia });
             dgvVias.AllowUserToAddRows = false;
             dgvVias.AllowUserToDeleteRows = false;
             dgvVias.AllowUserToResizeRows = false;
-            dgvVias.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvVias.BackgroundColor = Color.White;
             dgvVias.BorderStyle = BorderStyle.None;
             dgvVias.Location = new Point(14, 44);
@@ -108,6 +112,34 @@ namespace EcoResiduos.Presentation
             dgvVias.Size = new Size(588, 406);
             dgvVias.Name = "dgvVias";
             dgvVias.SelectionChanged += dgvVias_SelectionChanged;
+            // 
+            // colId
+            // 
+            colId.HeaderText = "Id";
+            colId.Name = "colId";
+            colId.ReadOnly = true;
+            colId.Width = 50;
+            // 
+            // colOrigen
+            // 
+            colOrigen.HeaderText = "Origen";
+            colOrigen.Name = "colOrigen";
+            colOrigen.ReadOnly = true;
+            colOrigen.Width = 210;
+            // 
+            // colDestino
+            // 
+            colDestino.HeaderText = "Destino";
+            colDestino.Name = "colDestino";
+            colDestino.ReadOnly = true;
+            colDestino.Width = 210;
+            // 
+            // colDistancia
+            // 
+            colDistancia.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            colDistancia.HeaderText = "Distancia";
+            colDistancia.Name = "colDistancia";
+            colDistancia.ReadOnly = true;
             // 
             // pnlFormulario
             // 
@@ -171,11 +203,11 @@ namespace EcoResiduos.Presentation
             // cbOrigen
             // 
             cbOrigen.DropDownStyle = ComboBoxStyle.DropDownList;
-            cbOrigen.FlatStyle = FlatStyle.Flat;
             cbOrigen.Font = new Font("Segoe UI", 9.75F);
             cbOrigen.Location = new Point(16, 118);
             cbOrigen.Size = new Size(304, 25);
             cbOrigen.Name = "cbOrigen";
+            cbOrigen.SelectedIndexChanged += cbOrigen_SelectedIndexChanged;
             // 
             // lblDestino
             // 
@@ -189,11 +221,11 @@ namespace EcoResiduos.Presentation
             // cbDestino
             // 
             cbDestino.DropDownStyle = ComboBoxStyle.DropDownList;
-            cbDestino.FlatStyle = FlatStyle.Flat;
             cbDestino.Font = new Font("Segoe UI", 9.75F);
             cbDestino.Location = new Point(16, 170);
             cbDestino.Size = new Size(304, 25);
             cbDestino.Name = "cbDestino";
+            cbDestino.SelectedIndexChanged += cbDestino_SelectedIndexChanged;
             // 
             // lblDistancia
             // 
@@ -333,6 +365,10 @@ namespace EcoResiduos.Presentation
         private Panel pnlTabla;
         private Label lblTablaTitulo;
         private DataGridView dgvVias;
+        private DataGridViewTextBoxColumn colId;
+        private DataGridViewTextBoxColumn colOrigen;
+        private DataGridViewTextBoxColumn colDestino;
+        private DataGridViewTextBoxColumn colDistancia;
         private Panel pnlFormulario;
         private Label lblFormTitulo;
         private Label lblId;

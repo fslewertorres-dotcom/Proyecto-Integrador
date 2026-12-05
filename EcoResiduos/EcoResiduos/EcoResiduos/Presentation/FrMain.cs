@@ -1,4 +1,3 @@
-using System.Drawing.Drawing2D;
 using EcoResiduos.Domain;
 using EcoResiduos.Infraestructure;
 using EcoResiduos.Tools;
@@ -26,48 +25,29 @@ namespace EcoResiduos.Presentation
         public bool VolverAlLogin { get; private set; }
 
         // ========================= FONDO DE LA VENTANA =========================
-        // Se pinta en tres pasos, de atrás hacia adelante:
-        //   1. Un degradado azul suave.
-        //   2. La imagen de los contenedores, tapada con un "velo" del mismo azul para que se vea tenue.
-        //   3. El logo y los textos, en el centro.
+        // El área donde se abren los formularios hijos es blanca y en el centro
+        // se dibuja el símbolo de reciclaje con el nombre del programa debajo.
 
-        private static readonly Color AzulArriba = Color.FromArgb(240, 246, 251);
-        private static readonly Color AzulAbajo = Color.FromArgb(220, 233, 244);
-
-        /// <summary>Qué tanto tapa el velo a la imagen: 0 = nada, 255 = la tapa toda.</summary>
-        private const int OpacidadVelo = 215;
-
-        /// <summary>Imagen de contenedores incrustada en el .exe (Recursos/contenedores.png). Se carga una sola vez.</summary>
-        private static readonly Image? ImagenFondo = CargarImagenFondo();
-
-        private static Image? CargarImagenFondo()
-        {
-            try
-            {
-                using Stream? flujo = typeof(FrMain).Assembly.GetManifestResourceStream("EcoResiduos.contenedores.png");
-                if (flujo == null) return null;
-                using Image temporal = Image.FromStream(flujo);
-                return new Bitmap(temporal);   // copia en memoria para no depender del flujo
-            }
-            catch
-            {
-                return null;   // si la imagen falla, el fondo se pinta sin ella
-            }
-        }
-
-        /// <summary>El área donde se abren los formularios hijos (MdiClient) se pinta con el fondo.</summary>
+        /// <summary>Busca el área de los formularios hijos (MdiClient) y le pone el fondo blanco.</summary>
         private void PrepararFondo()
         {
             foreach (Control control in Controls)
             {
-                if (control is MdiClient area)
+                if (control is MdiClient)
                 {
+                    MdiClient area = (MdiClient)control;
                     _areaHijos = area;
-                    area.BackColor = AzulArriba;
+                    area.BackColor = Color.White;
                     area.Paint += AreaHijos_Paint;
-                    area.Resize += (s, e) => area.Invalidate();   // al cambiar el tamaño se vuelve a pintar
+                    area.Resize += AreaHijos_Resize;
                 }
             }
+        }
+
+        /// <summary>Al cambiar el tamaño se vuelve a pintar, para que el logo quede centrado.</summary>
+        private void AreaHijos_Resize(object? sender, EventArgs e)
+        {
+            if (_areaHijos != null) _areaHijos.Invalidate();
         }
 
         private void AreaHijos_Paint(object? sender, PaintEventArgs e)
@@ -75,44 +55,16 @@ namespace EcoResiduos.Presentation
             if (_areaHijos == null) return;
             Graphics g = e.Graphics;
             Rectangle todo = _areaHijos.ClientRectangle;
-            if (todo.Width <= 0 || todo.Height <= 0) return;
 
-            // 1. Degradado azul de arriba hacia abajo
-            using (LinearGradientBrush fondo = new LinearGradientBrush(todo, AzulArriba, AzulAbajo, LinearGradientMode.Vertical))
-            {
-                g.FillRectangle(fondo, todo);
-            }
-
-            // 2. Contenedores al 70 % del área, centrados, y encima el velo azul semitransparente
-            if (ImagenFondo != null)
-            {
-                float escala = Math.Min(todo.Width * 0.70f / ImagenFondo.Width, todo.Height * 0.70f / ImagenFondo.Height);
-                int ancho = (int)(ImagenFondo.Width * escala);
-                int alto = (int)(ImagenFondo.Height * escala);
-                g.DrawImage(ImagenFondo, (todo.Width - ancho) / 2, (todo.Height - alto) / 2, ancho, alto);
-
-                using (LinearGradientBrush velo = new LinearGradientBrush(todo,
-                           Color.FromArgb(OpacidadVelo, AzulArriba), Color.FromArgb(OpacidadVelo, AzulAbajo),
-                           LinearGradientMode.Vertical))
-                {
-                    g.FillRectangle(velo, todo);
-                }
-            }
-
-            // 3. Logo y textos centrados, uno debajo del otro
-            g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
             using (Font icono = new Font("Segoe UI Symbol", 48F))
             using (Font titulo = new Font("Segoe UI", 26F, FontStyle.Bold))
-            using (Font texto = new Font("Segoe UI", 11F))
             {
-                float altoBloque = g.MeasureString("♻", icono).Height
-                                 + g.MeasureString("EcoResiduos", titulo).Height
-                                 + g.MeasureString("Gestión de residuos", texto).Height;
+                // Alto de las dos líneas juntas, para centrarlas en la ventana
+                float altoBloque = g.MeasureString("♻", icono).Height + g.MeasureString("EcoResiduos", titulo).Height;
                 float y = (todo.Height - altoBloque) / 2;
 
                 y = DibujarCentrado(g, "♻", icono, Tema.Verde, todo.Width, y);
-                y = DibujarCentrado(g, "EcoResiduos", titulo, Tema.VerdeOscuro, todo.Width, y);
-                DibujarCentrado(g, "Gestión de residuos", texto, Tema.TextoSuave, todo.Width, y);
+                DibujarCentrado(g, "EcoResiduos", titulo, Tema.VerdeOscuro, todo.Width, y);
             }
         }
 
@@ -151,14 +103,13 @@ namespace EcoResiduos.Presentation
         private void mnuUsuarios_Click(object? sender, EventArgs e) { Tool.openForm<FrUsuarios>(this); }
         private void mnuMapa_Click(object? sender, EventArgs e) { Tool.openForm<FrMapa>(this); }
         private void mnuHistorico_Click(object? sender, EventArgs e) { Tool.openForm<FrHistorico>(this); }
-        private void mnuCalculos_Click(object? sender, EventArgs e) { Tool.openForm<FrCalculos>(this); }
-        private void mnuIndicadores_Click(object? sender, EventArgs e) { Tool.openForm<FrIndicadores>(this); }
+        private void mnuPrediccion_Click(object? sender, EventArgs e) { Tool.openForm<FrPrediccion>(this); }
 
         private async void mnuGuardarTodo_Click(object? sender, EventArgs e)
         {
             try
             {
-                await Tool.MostrarProgresoAsync(estado, "Guardando...", () => Contexto.Instancia.GuardarTodoAsync());
+                await Tool.MostrarProgresoAsync(estado, "Guardando...", Contexto.Instancia.GuardarTodoAsync);
                 MessageBox.Show("Todos los datos se guardaron.", "Guardar", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)

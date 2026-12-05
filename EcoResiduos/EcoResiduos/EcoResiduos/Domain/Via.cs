@@ -10,7 +10,10 @@ namespace EcoResiduos.Domain
         public long DestinoId { get; set; }
         public double DistanciaMetros { get; set; }
 
-        public static Via Create(string textCsv) => Deserialize(textCsv);
+        public static Via Create(string textCsv)
+        {
+            return Deserialize(textCsv);
+        }
 
         public static Via Deserialize(string textCsv)
         {
@@ -24,7 +27,9 @@ namespace EcoResiduos.Domain
             };
         }
 
-        public static string Serialize(Via v) =>
-            string.Join(Formato.Separador, v.Id, v.OrigenId, v.DestinoId, Formato.Num(v.DistanciaMetros));
+        public static string Serialize(Via v)
+        {
+            return string.Join(Formato.Separador, v.Id, v.OrigenId, v.DestinoId, Formato.Num(v.DistanciaMetros));
+        }
     }
 }

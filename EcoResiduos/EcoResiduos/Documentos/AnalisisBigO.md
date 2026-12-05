@@ -23,10 +23,10 @@ En C# hay dos clases de tipos, y eso explica por qué cada estructura ocupa lo q
 
 | Estructura | Lineal / no lineal | Propia o .NET | Dónde se usa | Por qué esta y no otra |
 |---|---|---|---|---|
-| Lista doblemente enlazada | Lineal | **Propia** | Caché de todas las entidades, histórico | Agregar O(1), recorrer en orden, paginación adelante y atrás |
+| Lista doblemente enlazada | Lineal | **Propia** | Caché de todas las entidades, histórico | Agregar O(1), recorrer en orden, quitar un nodo uniendo su anterior y su siguiente (enlace Back) |
 | Min-heap (cola de prioridad) | No lineal (árbol binario en un arreglo) | **Propia** | Prioridad de contenedores, Dijkstra | Sacar siempre el más urgente en O(log n). Una lista ordenada insertaría en O(n) |
 | Grafo con lista de adyacencia | No lineal | **Propia** | Vías internas del conjunto | El plano es poco denso (17 nodos, 19 aristas): la matriz tendría 17² = 289 celdas; la lista, 38 entradas |
-| `Dictionary<K,V>` | Tabla hash | **.NET (seleccionada)** | Índice por Id en `Repository`, conteo por punto en los indicadores | `GetById` pasa de O(n) a O(1) promedio |
+| `Dictionary<K,V>` | Tabla hash | **.NET (seleccionada)** | Índice por Id en `Repository` | `GetById` pasa de O(n) a O(1) promedio |
 | `Stack<T>` (pila) | Lineal | .NET | Reconstruir el camino en Dijkstra | Los "previos" salen del destino al origen; la pila los invierte (LIFO) |
 
 ## 3. Complejidad de cada operación

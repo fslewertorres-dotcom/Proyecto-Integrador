@@ -4,8 +4,6 @@ namespace EcoResiduos.Domain
 {
     /// <summary>
     /// Ayudas para leer y escribir los .txt siempre igual, sin importar la configuración regional del PC.
-    /// REFACTOR: en el proyecto anterior se usaba ',' como separador y la configuración local
-    /// (en Colombia los decimales usan coma), lo que dañaba los archivos.
     /// </summary>
     public static class Formato
     {
@@ -13,10 +11,22 @@ namespace EcoResiduos.Domain
         public const string FormatoFecha = "yyyy-MM-dd HH:mm";
         private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
-        public static string Num(double valor) => valor.ToString("0.##", Inv);
-        public static double LeerNum(string texto) => double.Parse(texto.Trim(), NumberStyles.Float, Inv);
-        public static string Fecha(DateTime fecha) => fecha.ToString(FormatoFecha, Inv);
-        public static DateTime LeerFecha(string texto) => DateTime.ParseExact(texto.Trim(), FormatoFecha, Inv);
+        public static string Num(double valor)
+        {
+            return valor.ToString("0.##", Inv);
+        }
+        public static double LeerNum(string texto)
+        {
+            return double.Parse(texto.Trim(), NumberStyles.Float, Inv);
+        }
+        public static string Fecha(DateTime fecha)
+        {
+            return fecha.ToString(FormatoFecha, Inv);
+        }
+        public static DateTime LeerFecha(string texto)
+        {
+            return DateTime.ParseExact(texto.Trim(), FormatoFecha, Inv);
+        }
 
         /// <summary>Divide una línea y verifica que tenga la cantidad de campos esperada.</summary>
         public static string[] Campos(string linea, int esperados, string entidad)

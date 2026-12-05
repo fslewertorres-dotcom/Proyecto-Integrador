@@ -17,30 +17,24 @@ namespace EcoResiduos.Presentation
             cbTipo.DataSource = Enum.GetValues<TipoPunto>();
             CargarTabla();
             if (_ctx.Puntos.Count == 0) Limpiar();
+            else dgvPuntos_SelectionChanged(dgvPuntos, EventArgs.Empty);   // muestra la fila seleccionada
         }
 
         private void CargarTabla()
         {
             _cargando = true;
-            dgvPuntos.DataSource = _ctx.Puntos.GetAll()
-                .Select(p => new
-                {
-                    p.Id,
-                    p.Nombre,
-                    Tipo = Formato.Nombre(p.Tipo),
-                    X = p.X,
-                    Y = p.Y,
-                    Casas = p.CasasAtendidas
-                })
-                .ToList();
-            Tema.AjustarColumnas(dgvPuntos, "Nombre", "Tipo");
+            dgvPuntos.Rows.Clear();
+            foreach (PuntoRecoleccion p in _ctx.Puntos.GetAll())
+            {
+                dgvPuntos.Rows.Add(p.Id, p.Nombre, Formato.Nombre(p.Tipo), p.X, p.Y, p.CasasAtendidas);
+            }
             _cargando = false;
         }
 
         private void dgvPuntos_SelectionChanged(object? sender, EventArgs e)
         {
             if (_cargando || dgvPuntos.CurrentRow == null) return;
-            long id = Convert.ToInt64(dgvPuntos.CurrentRow.Cells["Id"].Value);
+            long id = Convert.ToInt64(dgvPuntos.CurrentRow.Cells[0].Value);
             PuntoRecoleccion? p = _ctx.Puntos.GetById(id);
             if (p == null) return;
 
@@ -75,15 +69,17 @@ namespace EcoResiduos.Presentation
             return valido;
         }
 
-        private PuntoRecoleccion LeerFormulario() => new()
+        private PuntoRecoleccion LeerFormulario()
         {
-            Id = (long)numId.Value,
-            Nombre = txtNombre.Text.Trim(),
-            Tipo = (TipoPunto)cbTipo.SelectedItem!,
-            X = (double)numX.Value,
-            Y = (double)numY.Value,
-            CasasAtendidas = (int)numCasas.Value
-        };
+            PuntoRecoleccion p = new PuntoRecoleccion();
+            p.Id = (long)numId.Value;
+            p.Nombre = txtNombre.Text.Trim();
+            p.Tipo = (TipoPunto)cbTipo.SelectedItem!;
+            p.X = (double)numX.Value;
+            p.Y = (double)numY.Value;
+            p.CasasAtendidas = (int)numCasas.Value;
+            return p;
+        }
 
         private void btnAgregar_Click(object? sender, EventArgs e)
         {
@@ -137,7 +133,10 @@ namespace EcoResiduos.Presentation
             }
         }
 
-        private void btnLimpiar_Click(object? sender, EventArgs e) => Limpiar();
+        private void btnLimpiar_Click(object? sender, EventArgs e)
+        {
+            Limpiar();
+        }
 
         private void Limpiar()
         {

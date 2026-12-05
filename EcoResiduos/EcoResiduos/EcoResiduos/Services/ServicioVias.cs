@@ -36,6 +36,7 @@ namespace EcoResiduos.Services
                 if (Math.Abs(distancia - v.DistanciaMetros) > 0.005)
                 {
                     v.DistanciaMetros = distancia;
+                    _ctx.Vias.Update(v);   // así el mapa se entera del cambio
                     cambiadas++;
                 }
             }

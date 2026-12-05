@@ -6,22 +6,26 @@ namespace EcoResiduos.Tools
     {
         /// <summary>
         /// Abre un formulario hijo del MDI centrado en la ventana principal, o lo trae al frente si ya está abierto.
-        /// Los formularios hijos tienen un tamaño fijo; en pantallas grandes se agrandan en proporción (Tema.EscalarFormulario).
         /// </summary>
         public static void openForm<TForm>(Form parent) where TForm : Form, new()
         {
-            TForm? form = Application.OpenForms.OfType<TForm>().FirstOrDefault();
+            // Se busca si el formulario ya está abierto
+            TForm? form = null;
+            foreach (Form abierto in Application.OpenForms)
+            {
+                if (abierto is TForm)
+                {
+                    form = (TForm)abierto;
+                    break;
+                }
+            }
+
             if (form == null || form.IsDisposed)
             {
-                // El factor se calcula antes de crear el formulario: su constructor ya estiliza las tablas con él.
-                MdiClient? area = parent.Controls.OfType<MdiClient>().FirstOrDefault();
-                if (area != null) Tema.CalcularEscala(area.ClientSize);
                 form = new TForm();
-                Tema.EscalarFormulario(form);
                 form.MdiParent = parent;
                 form.StartPosition = FormStartPosition.Manual;
                 form.Location = PosicionCentrada(parent, form);
-                Tema.BordearListas(form);
                 form.Show();
             }
             else
@@ -35,7 +39,17 @@ namespace EcoResiduos.Tools
         /// <summary>Calcula la posición para que el formulario quede en el centro del área del MDI.</summary>
         private static Point PosicionCentrada(Form parent, Form hijo)
         {
-            MdiClient? area = parent.Controls.OfType<MdiClient>().FirstOrDefault();
+            // El área donde se abren los hijos es el control MdiClient de la ventana principal
+            MdiClient? area = null;
+            foreach (Control control in parent.Controls)
+            {
+                if (control is MdiClient)
+                {
+                    area = (MdiClient)control;
+                    break;
+                }
+            }
+
             if (area == null) return new Point(10, 10);
             int x = Math.Max(0, (area.ClientSize.Width - hijo.Width) / 2);
             int y = Math.Max(0, (area.ClientSize.Height - hijo.Height) / 2);
@@ -53,8 +67,11 @@ namespace EcoResiduos.Tools
                 MessageBox.Show($"Ocurrió un error inesperado:\n{ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
 
-        public static bool Confirmar(string mensaje) =>
-            MessageBox.Show(mensaje, "Confirmar", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
+        public static bool Confirmar(string mensaje)
+        {
+            DialogResult respuesta = MessageBox.Show(mensaje, "Confirmar", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            return respuesta == DialogResult.Yes;
+        }
 
         /// <summary>Asigna un valor a un NumericUpDown sin salirse de su mínimo y máximo.</summary>
         public static void AsignarSeguro(NumericUpDown control, double valor)

@@ -3,7 +3,7 @@
 **Responsable:** Persona 3 · **Materia:** Cálculo Multivariable (RAP-01)
 
 Cada ejercicio se resuelve a mano, se verifica en GeoGebra y se compara con lo que calcula el programa.
-En el programa solo se muestran los resultados (**Análisis → Módulo de cálculo** y el resumen de la ruta en el mapa); este documento tiene el desarrollo completo para la sustentación.
+En el programa solo se muestran los resultados (**Análisis → Predicción de llenado** y el resumen de la ruta en el mapa); este documento tiene el desarrollo completo para la sustentación.
 Los datos de ejemplo corresponden al reloj inicial: **lunes 9 de noviembre de 2026, 7:00**.
 
 ---
@@ -63,51 +63,7 @@ con v = 48 m/min, tv = 2 min y costoHora = $9.000.
 
 ---
 
-## 4. Optimización con gradiente: ubicación del punto ecológico (RAA 2)
-
-**Problema:** ¿dónde poner el punto ecológico de la vía 1 para que las 24 casas caminen lo menos posible?
-
-f(x, y) = Σᵢ wᵢ [(x − xᵢ)² + (y − yᵢ)²], con wᵢ = 2,24 kg/día por casa.
-
-**Gradiente:**
-- ∂f/∂x = 2Σwᵢ(x − xᵢ)
-- ∂f/∂y = 2Σwᵢ(y − yᵢ)
-
-**Punto crítico (∇f = 0):** x* = Σwᵢxᵢ / Σwᵢ, y* = Σwᵢyᵢ / Σwᵢ. Como todos los pesos son iguales, es el promedio de las coordenadas.
-- x: los centros van de 11 a 77 de 6 en 6 → x* = (11 + 77)/2 = **44**.
-- y: 12 casas en y = 8 (hilera 1) y 12 en y = 30 (hilera 2) → y* = (8 + 30)/2 = **19**.
-- **Óptimo: (44, 19)**, la mitad de la vía 1. El punto actual está en (12, 19), a la entrada.
-
-**¿Es un mínimo?** La matriz Hessiana es
-```
-H = | 2Σw   0  |  = | 107,52    0    |
-    |  0   2Σw |    |   0     107,52 |
-```
-Su determinante es positivo y f_xx > 0, así que es un **mínimo** (de hecho, el mínimo global, porque f es convexa).
-
-**Resultados:**
-
-| | Ubicación actual (12, 19) | Óptimo (44, 19) |
-|---|---|---|
-| f(x, y) | 84.618 | 29.568 |
-| Distancia promedio casa → punto | 35,24 m | 21,98 m |
-
-Cada hogar caminaría en promedio **38 % menos**.
-
-**Descenso del gradiente** (lo que hace el programa): (x, y) ← (x, y) − α∇f con α = 1/(4Σw). En cada paso se avanza **la mitad** de lo que falta. Partiendo de (12, 19), la distancia al óptimo es 32 m: 16, 8, 4… El paso cae por debajo de 0,0001 m en **19 iteraciones**. El mapa dibuja ese camino con puntos morados.
-
-**Todo el conjunto (96 casas):** el óptimo es (44, 76) y la distancia promedio pasa de 94,1 m (si el punto estuviera en el acopio) a 44,45 m. Aun así, el acopio se deja en la entrada, para que el camión de la empresa de aseo no tenga que entrar al conjunto. Es una restricción práctica que el modelo matemático no incluye.
-
-**GeoGebra (vista 3D):**
-```
-f(x, y) = Sum(Sequence(2.24 ((x - (11 + 6i))^2 + (y - 8)^2), i, 0, 11)) + Sum(Sequence(2.24 ((x - (11 + 6i))^2 + (y - 30)^2), i, 0, 11))
-Solve({Derivative(f, x) = 0, Derivative(f, y) = 0}, {x, y})     → {{x = 44, y = 19}}
-f(12, 19)   → 84618       f(44, 19)   → 29568
-```
-
----
-
-## 5. Predicción de llenado: integral en el tiempo (RAA 3)
+## 4. Predicción de llenado: integral en el tiempo (RAA 3)
 
 **Problema:** ¿en cuántas horas se llena el contenedor 122 (vía 2, aprovechable)?
 - Nivel: 226,45 de 240 L → libres = **13,55 L**.
@@ -131,13 +87,12 @@ NSolve(Integral(G, 0, T) = 13.55, T)     → T ≈ 2.71
 
 ---
 
-## 6. Resumen: resultado a mano contra el programa
+## 5. Resumen: resultado a mano contra el programa
 
 | Ejercicio | A mano | Programa | Dónde verlo |
 |---|---|---|---|
 | G(punto ecológico, sábado, 19:30) | 28,09 L/h | (interno: alimenta la predicción) | Predicción |
 | T(557, 14) y C(557, 14) | 39,6 min · $5.941 | 40 min · $5.941 | Mapa → tarjetas Tiempo y Costo |
-| Óptimo de la vía 1 | (44, 19) | (44, 19) · 38 % menos | Ubicación óptima |
 | Llenado del contenedor 122 | 2,71 h | ≈ 2,7 h | Predicción |
 
 > Si ya simularon horas o vaciaron contenedores, los números de la predicción cambian. Para reproducir esta tabla usen los datos originales (borren `bin/Debug/net10.0-windows/Data` y compilen de nuevo).

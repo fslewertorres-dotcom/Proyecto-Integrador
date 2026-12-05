@@ -59,10 +59,14 @@ namespace EcoResiduos.Services.Calculo
         }
 
         /// <summary>Estimación ingenua con tasa constante, para mostrar la diferencia con la integral.</summary>
-        public static double HorasConTasaConstante(Contenedor c) =>
-            c.TasaBaseLitrosHora <= 0 ? double.PositiveInfinity : c.LitrosLibres / c.TasaBaseLitrosHora;
+        public static double HorasConTasaConstante(Contenedor c)
+        {
+            return c.TasaBaseLitrosHora <= 0 ? double.PositiveInfinity : c.LitrosLibres / c.TasaBaseLitrosHora;
+        }
 
-        public static double NivelFuturo(Contenedor c, TipoPunto tipo, DateTime desde, double horas) =>
-            Math.Min(c.CapacidadLitros, c.NivelLitros + LitrosGenerados(tipo, c.TasaBaseLitrosHora, desde, horas));
+        public static double NivelFuturo(Contenedor c, TipoPunto tipo, DateTime desde, double horas)
+        {
+            return Math.Min(c.CapacidadLitros, c.NivelLitros + LitrosGenerados(tipo, c.TasaBaseLitrosHora, desde, horas));
+        }
     }
 }

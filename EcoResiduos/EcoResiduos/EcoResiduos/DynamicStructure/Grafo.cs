@@ -25,24 +25,26 @@ namespace EcoResiduos.DynamicStructure
             Previos = previos;
         }
 
-        public double DistanciaA(long nodo) =>
-            Distancias.TryGetValue(nodo, out double d) ? d : double.PositiveInfinity;
+        /// <summary>Distancia mínima hasta el nodo (infinito si no se puede llegar).</summary>
+        public double DistanciaA(long nodo)
+        {
+            if (Distancias.ContainsKey(nodo))
+            {
+                return Distancias[nodo];
+            }
+            return double.PositiveInfinity;
+        }
     }
 
-    /// <summary>
+    
     /// Grafo no dirigido y ponderado con LISTA DE ADYACENCIA.
     /// Nodos = puntos del plano (Id), aristas = tramos de vía con su distancia en metros.
     /// Se eligió lista de adyacencia (y no matriz) porque el plano es poco denso:
     /// 17 nodos y 19 aristas → la matriz tendría 289 celdas casi todas vacías.
-    /// Memoria O(V + E).
-    /// </summary>
+   
     public class Grafo
     {
-        private readonly Dictionary<long, Lista<Arista>> _adyacencia = new();
-
-        public int CantidadNodos => _adyacencia.Count;
-        public int CantidadAristas { get; private set; }
-        public IEnumerable<long> Nodos => _adyacencia.Keys;
+        private readonly Dictionary<long, Lista<Arista>> _adyacencia = new Dictionary<long, Lista<Arista>>();
 
         public void AgregarNodo(long id)
         {
@@ -57,19 +59,17 @@ namespace EcoResiduos.DynamicStructure
             AgregarNodo(b);
             _adyacencia[a].Add(new Arista(b, peso));
             _adyacencia[b].Add(new Arista(a, peso));
-            CantidadAristas++;
         }
 
-        public bool ContieneNodo(long id) => _adyacencia.ContainsKey(id);
+        public bool ContieneNodo(long id)
+        {
+            return _adyacencia.ContainsKey(id);
+        }
 
-        public Lista<Arista> Vecinos(long id) =>
-            _adyacencia.TryGetValue(id, out var lista) ? lista : new Lista<Arista>();
-
-        /// <summary>
         /// Dijkstra: distancia mínima desde el origen hasta todos los nodos.
         /// Usa nuestra ColaPrioridad (min-heap) → O((V + E) log V).
         /// Si un nodo sale de la cola con una distancia vieja se ignora ("eliminación perezosa").
-        /// </summary>
+       
         public ResultadoDijkstra Dijkstra(long origen)
         {
             if (!ContieneNodo(origen))

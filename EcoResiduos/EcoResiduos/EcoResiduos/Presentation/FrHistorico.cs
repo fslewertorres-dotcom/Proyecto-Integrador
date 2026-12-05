@@ -31,25 +31,19 @@ namespace EcoResiduos.Presentation
         {
             _datos = _ctx.Recolecciones.GetAll().ToArray();
             Mostrar();
-            if (_datos.Length > 0) dtpFecha.Value = _datos[^1].Fecha.Date;
+            if (_datos.Length > 0) dtpFecha.Value = _datos[_datos.Length - 1].Fecha.Date;
             lblInfo.Text = $"{_datos.Length} recolecciones en el histórico.";
         }
 
         private void Mostrar()
         {
-            dgvHistorico.DataSource = _datos
-                .Select(r => new
-                {
-                    r.Id,
-                    Fecha = r.Fecha.ToString("yyyy-MM-dd HH:mm"),
-                    Dia = Formato.Nombre(r.Fecha.DayOfWeek),
-                    Contenedor = r.ContenedorId,
-                    Descripcion = DescribirContenedor(r.ContenedorId),
-                    r.Litros,
-                    Kg = Math.Round(r.Kg, 1),
-                    Operario = r.OperarioId
-                })
-                .ToList();
+            dgvHistorico.Rows.Clear();
+            foreach (Recoleccion r in _datos)
+            {
+                dgvHistorico.Rows.Add(r.Id, r.Fecha.ToString("yyyy-MM-dd HH:mm"), Formato.Nombre(r.Fecha.DayOfWeek),
+                                      r.ContenedorId, DescribirContenedor(r.ContenedorId), r.Litros,
+                                      Math.Round(r.Kg, 1), r.OperarioId);
+            }
         }
 
         private string DescribirContenedor(long id)
@@ -58,17 +52,59 @@ namespace EcoResiduos.Presentation
             return c == null ? "(eliminado)" : _ctx.Describir(c);
         }
 
+        // ---- Comparadores para el QuickSort: negativo si a va antes, 0 si son iguales, positivo si a va después ----
+        private static int CompararPorFecha(Recoleccion a, Recoleccion b)
+        {
+            return a.Fecha.CompareTo(b.Fecha);
+        }
+
+        private static int CompararPorFechaDesc(Recoleccion a, Recoleccion b)
+        {
+            return b.Fecha.CompareTo(a.Fecha);
+        }
+
+        private static int CompararPorLitros(Recoleccion a, Recoleccion b)
+        {
+            return a.Litros.CompareTo(b.Litros);
+        }
+
+        private static int CompararPorLitrosDesc(Recoleccion a, Recoleccion b)
+        {
+            return b.Litros.CompareTo(a.Litros);
+        }
+
+        private static int CompararPorContenedor(Recoleccion a, Recoleccion b)
+        {
+            return a.ContenedorId.CompareTo(b.ContenedorId);
+        }
+
+        private static int CompararPorContenedorDesc(Recoleccion a, Recoleccion b)
+        {
+            return b.ContenedorId.CompareTo(a.ContenedorId);
+        }
+
+        /// <summary>La búsqueda binaria busca por la fecha de cada recolección.</summary>
+        private static DateTime ObtenerFecha(Recoleccion r)
+        {
+            return r.Fecha;
+        }
+
+        /// <summary>Elige el comparador según el campo y el sentido seleccionados.</summary>
         private Comparison<Recoleccion> Comparador()
         {
-            Comparison<Recoleccion> comparar = cbCampo.SelectedIndex switch
+            bool descendente = cbSentido.SelectedIndex == 1;
+            if (cbCampo.SelectedIndex == 1)
             {
-                1 => (a, b) => a.Litros.CompareTo(b.Litros),
-                2 => (a, b) => a.ContenedorId.CompareTo(b.ContenedorId),
-                _ => (a, b) => a.Fecha.CompareTo(b.Fecha)
-            };
-            if (cbSentido.SelectedIndex == 1)
-                return (a, b) => comparar(b, a);
-            return comparar;
+                if (descendente) return CompararPorLitrosDesc;
+                return CompararPorLitros;
+            }
+            if (cbCampo.SelectedIndex == 2)
+            {
+                if (descendente) return CompararPorContenedorDesc;
+                return CompararPorContenedor;
+            }
+            if (descendente) return CompararPorFechaDesc;
+            return CompararPorFecha;
         }
 
         private void btnOrdenar_Click(object? sender, EventArgs e)
@@ -96,13 +132,13 @@ namespace EcoResiduos.Presentation
             try
             {
                 // La búsqueda binaria SOLO funciona si el arreglo está ordenado por la misma clave.
-                Ordenamiento.QuickSort(_datos, (a, b) => a.Fecha.CompareTo(b.Fecha));
+                Ordenamiento.QuickSort(_datos, CompararPorFecha);
                 cbCampo.SelectedIndex = 0;
                 cbSentido.SelectedIndex = 0;
                 Mostrar();
 
                 DateTime dia = dtpFecha.Value.Date;
-                int pos = Ordenamiento.BusquedaBinaria(_datos, dia, r => r.Fecha, out int comparaciones);
+                int pos = Ordenamiento.BusquedaBinaria(_datos, dia, ObtenerFecha, out int comparaciones);
 
                 if (pos < _datos.Length && _datos[pos].Fecha.Date == dia)
                 {
@@ -124,6 +160,9 @@ namespace EcoResiduos.Presentation
             }
         }
 
-        private void btnRecargar_Click(object? sender, EventArgs e) => Recargar();
+        private void btnRecargar_Click(object? sender, EventArgs e)
+        {
+            Recargar();
+        }
     }
 }

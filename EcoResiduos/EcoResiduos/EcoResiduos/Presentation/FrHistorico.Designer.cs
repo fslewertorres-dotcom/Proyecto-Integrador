@@ -32,6 +32,14 @@ namespace EcoResiduos.Presentation
             lblInfo = new Label();
             pnlTabla = new Panel();
             dgvHistorico = new DataGridView();
+            colId = new DataGridViewTextBoxColumn();
+            colFecha = new DataGridViewTextBoxColumn();
+            colDia = new DataGridViewTextBoxColumn();
+            colContenedor = new DataGridViewTextBoxColumn();
+            colDescripcion = new DataGridViewTextBoxColumn();
+            colLitros = new DataGridViewTextBoxColumn();
+            colKg = new DataGridViewTextBoxColumn();
+            colOperario = new DataGridViewTextBoxColumn();
             pnlEncabezado.SuspendLayout();
             pnlFiltros.SuspendLayout();
             pnlTabla.SuspendLayout();
@@ -93,7 +101,6 @@ namespace EcoResiduos.Presentation
             // cbCampo
             // 
             cbCampo.DropDownStyle = ComboBoxStyle.DropDownList;
-            cbCampo.FlatStyle = FlatStyle.Flat;
             cbCampo.Font = new Font("Segoe UI", 9.75F);
             cbCampo.Location = new Point(92, 19);
             cbCampo.Size = new Size(130, 25);
@@ -102,7 +109,6 @@ namespace EcoResiduos.Presentation
             // cbSentido
             // 
             cbSentido.DropDownStyle = ComboBoxStyle.DropDownList;
-            cbSentido.FlatStyle = FlatStyle.Flat;
             cbSentido.Font = new Font("Segoe UI", 9.75F);
             cbSentido.Location = new Point(230, 19);
             cbSentido.Size = new Size(120, 25);
@@ -189,10 +195,10 @@ namespace EcoResiduos.Presentation
             // 
             // dgvHistorico
             // 
+            dgvHistorico.Columns.AddRange(new DataGridViewColumn[] { colId, colFecha, colDia, colContenedor, colDescripcion, colLitros, colKg, colOperario });
             dgvHistorico.AllowUserToAddRows = false;
             dgvHistorico.AllowUserToDeleteRows = false;
             dgvHistorico.AllowUserToResizeRows = false;
-            dgvHistorico.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvHistorico.BackgroundColor = Color.White;
             dgvHistorico.BorderStyle = BorderStyle.None;
             dgvHistorico.Location = new Point(12, 12);
@@ -202,6 +208,62 @@ namespace EcoResiduos.Presentation
             dgvHistorico.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvHistorico.Size = new Size(944, 340);
             dgvHistorico.Name = "dgvHistorico";
+            // 
+            // colId
+            // 
+            colId.HeaderText = "Id";
+            colId.Name = "colId";
+            colId.ReadOnly = true;
+            colId.Width = 60;
+            // 
+            // colFecha
+            // 
+            colFecha.HeaderText = "Fecha";
+            colFecha.Name = "colFecha";
+            colFecha.ReadOnly = true;
+            colFecha.Width = 130;
+            // 
+            // colDia
+            // 
+            colDia.HeaderText = "Dia";
+            colDia.Name = "colDia";
+            colDia.ReadOnly = true;
+            colDia.Width = 90;
+            // 
+            // colContenedor
+            // 
+            colContenedor.HeaderText = "Contenedor";
+            colContenedor.Name = "colContenedor";
+            colContenedor.ReadOnly = true;
+            colContenedor.Width = 90;
+            // 
+            // colDescripcion
+            // 
+            colDescripcion.HeaderText = "Descripcion";
+            colDescripcion.Name = "colDescripcion";
+            colDescripcion.ReadOnly = true;
+            colDescripcion.Width = 290;
+            // 
+            // colLitros
+            // 
+            colLitros.HeaderText = "Litros";
+            colLitros.Name = "colLitros";
+            colLitros.ReadOnly = true;
+            colLitros.Width = 80;
+            // 
+            // colKg
+            // 
+            colKg.HeaderText = "Kg";
+            colKg.Name = "colKg";
+            colKg.ReadOnly = true;
+            colKg.Width = 70;
+            // 
+            // colOperario
+            // 
+            colOperario.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            colOperario.HeaderText = "Operario";
+            colOperario.Name = "colOperario";
+            colOperario.ReadOnly = true;
             // 
             // FrHistorico
             // 
@@ -245,5 +307,13 @@ namespace EcoResiduos.Presentation
         private Label lblInfo;
         private Panel pnlTabla;
         private DataGridView dgvHistorico;
+        private DataGridViewTextBoxColumn colId;
+        private DataGridViewTextBoxColumn colFecha;
+        private DataGridViewTextBoxColumn colDia;
+        private DataGridViewTextBoxColumn colContenedor;
+        private DataGridViewTextBoxColumn colDescripcion;
+        private DataGridViewTextBoxColumn colLitros;
+        private DataGridViewTextBoxColumn colKg;
+        private DataGridViewTextBoxColumn colOperario;
     }
 }

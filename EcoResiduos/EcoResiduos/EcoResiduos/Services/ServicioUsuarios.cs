@@ -103,8 +103,16 @@ namespace EcoResiduos.Services
             if (nombre.Contains(Formato.Separador) || nombreCompleto.Contains(Formato.Separador))
                 throw new ValidacionException("Los nombres no pueden tener ';' (es el separador del archivo).");
 
-            Usuario? mismoNombre = _usuarios.GetAll().Find(u =>
-                u.NombreUsuario.Equals(nombre, StringComparison.OrdinalIgnoreCase));
+            // Se busca si otro usuario ya tiene ese nombre
+            Usuario? mismoNombre = null;
+            foreach (Usuario u in _usuarios.GetAll())
+            {
+                if (u.NombreUsuario.Equals(nombre, StringComparison.OrdinalIgnoreCase))
+                {
+                    mismoNombre = u;
+                    break;
+                }
+            }
             if (mismoNombre != null && mismoNombre.Id != id)
                 throw new ValidacionException($"El nombre de usuario '{nombre}' ya está en uso.");
         }

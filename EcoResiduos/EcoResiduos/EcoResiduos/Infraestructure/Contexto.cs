@@ -35,18 +35,6 @@ namespace EcoResiduos.Infraestructure
         /// </summary>
         public DateTime Reloj { get; set; }
 
-        /// <summary>Ubicaciones calculadas con el gradiente, para dibujarlas en el mapa.</summary>
-        public List<Coordenada> UbicacionesOptimas { get; } = new List<Coordenada>();
-
-        /// <summary>Puntos por los que pasó el descenso del gradiente (se dibujan en el mapa).</summary>
-        public List<Coordenada> TrayectoriaGradiente { get; } = new List<Coordenada>();
-
-        /// <summary>Ubicación que tenía cada punto antes de moverlo al óptimo (para "Volver a la original").</summary>
-        public Dictionary<long, Coordenada> UbicacionesOriginales { get; } = new Dictionary<long, Coordenada>();
-
-        /// <summary>Largo que tenía cada vía antes de mover uno de sus extremos.</summary>
-        public Dictionary<long, double> DistanciasOriginales { get; } = new Dictionary<long, double>();
-
         private readonly string _rutaReloj;
 
         private Contexto(string carpeta)
@@ -62,7 +50,10 @@ namespace EcoResiduos.Infraestructure
             Reloj = LeerReloj();
         }
 
-        private string Ruta(string archivo) => Path.Combine(CarpetaDatos, archivo);
+        private string Ruta(string archivo)
+        {
+            return Path.Combine(CarpetaDatos, archivo);
+        }
 
         private DateTime LeerReloj()
         {
@@ -70,8 +61,14 @@ namespace EcoResiduos.Infraestructure
             {
                 if (File.Exists(_rutaReloj))
                 {
-                    string? linea = File.ReadLines(_rutaReloj).FirstOrDefault(l => !string.IsNullOrWhiteSpace(l));
-                    if (linea != null) return Formato.LeerFecha(linea);
+                    // Se usa la primera línea que no esté vacía
+                    foreach (string linea in File.ReadLines(_rutaReloj))
+                    {
+                        if (!string.IsNullOrWhiteSpace(linea))
+                        {
+                            return Formato.LeerFecha(linea);
+                        }
+                    }
                 }
             }
             catch (FormatException)
@@ -81,7 +78,10 @@ namespace EcoResiduos.Infraestructure
             return DateTime.Today.AddHours(7);
         }
 
-        public Task GuardarRelojAsync() => File.WriteAllTextAsync(_rutaReloj, Formato.Fecha(Reloj) + Environment.NewLine);
+        public Task GuardarRelojAsync()
+        {
+            return File.WriteAllTextAsync(_rutaReloj, Formato.Fecha(Reloj) + Environment.NewLine);
+        }
 
         /// <summary>Guarda todos los archivos en paralelo (Task.WhenAll).</summary>
         public async Task GuardarTodoAsync()
@@ -122,9 +122,17 @@ namespace EcoResiduos.Infraestructure
             return grafo;
         }
 
-        public PuntoRecoleccion ObtenerAcopio() =>
-            Puntos.GetAll().Find(p => p.Tipo == TipoPunto.Acopio)
-            ?? throw new DatosInvalidosException("No hay ningún punto de tipo Acopio en puntos.txt.");
+        public PuntoRecoleccion ObtenerAcopio()
+        {
+            foreach (PuntoRecoleccion p in Puntos.GetAll())
+            {
+                if (p.Tipo == TipoPunto.Acopio)
+                {
+                    return p;
+                }
+            }
+            throw new DatosInvalidosException("No hay ningún punto de tipo Acopio en puntos.txt.");
+        }
 
         public Lista<Contenedor> ContenedoresDe(long puntoId)
         {
@@ -136,8 +144,13 @@ namespace EcoResiduos.Infraestructure
 
         public string Describir(Contenedor c)
         {
-            string punto = Puntos.GetById(c.PuntoId)?.Nombre ?? $"Punto {c.PuntoId}";
-            return $"{punto} · {Formato.Nombre(c.Tipo)}";
+            PuntoRecoleccion? p = Puntos.GetById(c.PuntoId);
+            string punto;
+            if (p == null)
+                punto = "Punto " + c.PuntoId;
+            else
+                punto = p.Nombre;
+            return punto + " · " + Formato.Nombre(c.Tipo);
         }
 
         /// <summary>Siguiente Id libre (el mayor + 1).</summary>

@@ -28,7 +28,10 @@ namespace EcoResiduos.Domain
             }
         }
 
-        public static PuntoRecoleccion Create(string textCsv) => Deserialize(textCsv);
+        public static PuntoRecoleccion Create(string textCsv)
+        {
+            return Deserialize(textCsv);
+        }
 
         public static PuntoRecoleccion Deserialize(string textCsv)
         {
@@ -44,9 +47,14 @@ namespace EcoResiduos.Domain
             };
         }
 
-        public static string Serialize(PuntoRecoleccion p) =>
-            string.Join(Formato.Separador, p.Id, p.Nombre, p.Tipo, Formato.Num(p.X), Formato.Num(p.Y), p.CasasAtendidas);
+        public static string Serialize(PuntoRecoleccion p)
+        {
+            return string.Join(Formato.Separador, p.Id, p.Nombre, p.Tipo, Formato.Num(p.X), Formato.Num(p.Y), p.CasasAtendidas);
+        }
 
-        public override string ToString() => $"{Id} - {Nombre}";
+        public override string ToString()
+        {
+            return $"{Id} - {Nombre}";
+        }
     }
 }

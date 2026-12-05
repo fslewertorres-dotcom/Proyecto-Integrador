@@ -35,8 +35,10 @@ namespace EcoResiduos.Services
             return recoleccion;
         }
 
-        public Task GuardarAsync() =>
-            Task.WhenAll(_ctx.Recolecciones.CommitAsync(), _ctx.Contenedores.CommitAsync(), _ctx.GuardarRelojAsync());
+        public Task GuardarAsync()
+        {
+            return Task.WhenAll(_ctx.Recolecciones.CommitAsync(), _ctx.Contenedores.CommitAsync(), _ctx.GuardarRelojAsync());
+        }
 
         /// <summary>
         /// Avanza el reloj y llena los contenedores con la integral de la generación.

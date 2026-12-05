@@ -23,23 +23,31 @@ namespace EcoResiduos.Presentation
             Limpiar();
         }
 
-        private static Usuario UsuarioActual =>
-            Sesion.UsuarioActual ?? throw new InvalidOperationException("No hay una sesión iniciada.");
+        private static Usuario UsuarioActual
+        {
+            get
+            {
+                if (Sesion.UsuarioActual == null) throw new InvalidOperationException("No hay una sesión iniciada.");
+                return Sesion.UsuarioActual;
+            }
+        }
 
         private void CargarTabla()
         {
             _cargando = true;
             // Nunca se muestra el hash de la contraseña
-            dgvUsuarios.DataSource = _ctx.Usuarios.GetAll()
-                .Select(u => new { u.Id, Usuario = u.NombreUsuario, Nombre = u.NombreCompleto, u.Rol })
-                .ToList();
+            dgvUsuarios.Rows.Clear();
+            foreach (Usuario u in _ctx.Usuarios.GetAll())
+            {
+                dgvUsuarios.Rows.Add(u.Id, u.NombreUsuario, u.NombreCompleto, u.Rol);
+            }
             _cargando = false;
         }
 
         private void dgvUsuarios_SelectionChanged(object? sender, EventArgs e)
         {
             if (_cargando || dgvUsuarios.CurrentRow == null) return;
-            long id = Convert.ToInt64(dgvUsuarios.CurrentRow.Cells["Id"].Value);
+            long id = Convert.ToInt64(dgvUsuarios.CurrentRow.Cells[0].Value);
             Usuario? u = _ctx.Usuarios.GetById(id);
             if (u == null) return;
 
@@ -51,7 +59,14 @@ namespace EcoResiduos.Presentation
             txtConfirmar.Clear();
         }
 
-        private string RolSeleccionado => cbRol.SelectedItem?.ToString() ?? string.Empty;
+        private string RolSeleccionado
+        {
+            get
+            {
+                if (cbRol.SelectedItem == null) return string.Empty;
+                return cbRol.SelectedItem.ToString() ?? string.Empty;
+            }
+        }
 
         private void btnAgregar_Click(object? sender, EventArgs e)
         {
@@ -102,7 +117,10 @@ namespace EcoResiduos.Presentation
             }
         }
 
-        private void btnLimpiar_Click(object? sender, EventArgs e) => Limpiar();
+        private void btnLimpiar_Click(object? sender, EventArgs e)
+        {
+            Limpiar();
+        }
 
         private void Limpiar()
         {

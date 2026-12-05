@@ -67,28 +67,6 @@ namespace EcoResiduos.Services
             return ruta;
         }
 
-        /// <summary>Ruta en un orden fijo (la "ronda tradicional"), para comparar contra la optimizada.</summary>
-        public static Ruta EnOrdenFijo(Grafo grafo, long inicio, List<long> puntosEnOrden)
-        {
-            Validar(grafo, inicio, puntosEnOrden);
-
-            Ruta ruta = new Ruta();
-            ruta.Recorrido.Add(inicio);
-            long actual = inicio;
-            foreach (long siguiente in puntosEnOrden)
-            {
-                if (siguiente == inicio) continue;
-                ResultadoDijkstra distancias = grafo.Dijkstra(actual);
-                if (double.IsInfinity(distancias.DistanciaA(siguiente)))
-                    throw new EcoResiduosException($"No hay camino desde el punto {actual} hasta el {siguiente}.");
-                AgregarTramo(ruta, distancias, siguiente);
-                ruta.Paradas.Add(siguiente);
-                actual = siguiente;
-            }
-            VolverAlInicio(grafo, ruta, actual, inicio);
-            return ruta;
-        }
-
         private static void Validar(Grafo grafo, long inicio, List<long> puntos)
         {
             if (!grafo.ContieneNodo(inicio))

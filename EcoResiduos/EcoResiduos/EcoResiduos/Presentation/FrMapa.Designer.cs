@@ -47,6 +47,14 @@ namespace EcoResiduos.Presentation
             tabPrioridad = new TabPage();
             lstPasos = new ListBox();
             dgvPrioridad = new DataGridView();
+            colOrden = new DataGridViewTextBoxColumn();
+            colId = new DataGridViewTextBoxColumn();
+            colPunto = new DataGridViewTextBoxColumn();
+            colTipo = new DataGridViewTextBoxColumn();
+            colLlenado = new DataGridViewTextBoxColumn();
+            colSeLlenaEn = new DataGridViewTextBoxColumn();
+            colEnRuta = new DataGridViewTextBoxColumn();
+            colMotivo = new DataGridViewTextBoxColumn();
             btnVaciarSeleccionado = new Button();
             lblLeyendaTabla = new Label();
             temporizador = new System.Windows.Forms.Timer(components);
@@ -347,10 +355,10 @@ namespace EcoResiduos.Presentation
             // 
             // dgvPrioridad
             // 
+            dgvPrioridad.Columns.AddRange(new DataGridViewColumn[] { colOrden, colId, colPunto, colTipo, colLlenado, colSeLlenaEn, colEnRuta, colMotivo });
             dgvPrioridad.AllowUserToAddRows = false;
             dgvPrioridad.AllowUserToDeleteRows = false;
             dgvPrioridad.AllowUserToResizeRows = false;
-            dgvPrioridad.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvPrioridad.BackgroundColor = Color.White;
             dgvPrioridad.BorderStyle = BorderStyle.None;
             dgvPrioridad.Location = new Point(8, 8);
@@ -361,6 +369,62 @@ namespace EcoResiduos.Presentation
             dgvPrioridad.Size = new Size(668, 268);
             dgvPrioridad.Name = "dgvPrioridad";
             dgvPrioridad.CellFormatting += dgvPrioridad_CellFormatting;
+            // 
+            // colOrden
+            // 
+            colOrden.HeaderText = "Orden";
+            colOrden.Name = "colOrden";
+            colOrden.ReadOnly = true;
+            colOrden.Width = 50;
+            // 
+            // colId
+            // 
+            colId.HeaderText = "Id";
+            colId.Name = "colId";
+            colId.ReadOnly = true;
+            colId.Width = 45;
+            // 
+            // colPunto
+            // 
+            colPunto.HeaderText = "Punto";
+            colPunto.Name = "colPunto";
+            colPunto.ReadOnly = true;
+            colPunto.Width = 145;
+            // 
+            // colTipo
+            // 
+            colTipo.HeaderText = "Tipo";
+            colTipo.Name = "colTipo";
+            colTipo.ReadOnly = true;
+            colTipo.Width = 105;
+            // 
+            // colLlenado
+            // 
+            colLlenado.HeaderText = "Llenado";
+            colLlenado.Name = "colLlenado";
+            colLlenado.ReadOnly = true;
+            colLlenado.Width = 65;
+            // 
+            // colSeLlenaEn
+            // 
+            colSeLlenaEn.HeaderText = "SeLlenaEn";
+            colSeLlenaEn.Name = "colSeLlenaEn";
+            colSeLlenaEn.ReadOnly = true;
+            colSeLlenaEn.Width = 80;
+            // 
+            // colEnRuta
+            // 
+            colEnRuta.HeaderText = "EnRuta";
+            colEnRuta.Name = "colEnRuta";
+            colEnRuta.ReadOnly = true;
+            colEnRuta.Width = 60;
+            // 
+            // colMotivo
+            // 
+            colMotivo.HeaderText = "Motivo";
+            colMotivo.Name = "colMotivo";
+            colMotivo.ReadOnly = true;
+            colMotivo.Width = 230;
             // 
             // btnVaciarSeleccionado
             // 
@@ -471,6 +535,14 @@ namespace EcoResiduos.Presentation
         private TabPage tabPrioridad;
         private ListBox lstPasos;
         private DataGridView dgvPrioridad;
+        private DataGridViewTextBoxColumn colOrden;
+        private DataGridViewTextBoxColumn colId;
+        private DataGridViewTextBoxColumn colPunto;
+        private DataGridViewTextBoxColumn colTipo;
+        private DataGridViewTextBoxColumn colLlenado;
+        private DataGridViewTextBoxColumn colSeLlenaEn;
+        private DataGridViewTextBoxColumn colEnRuta;
+        private DataGridViewTextBoxColumn colMotivo;
         private Button btnVaciarSeleccionado;
         private Label lblLeyendaTabla;
         private System.Windows.Forms.Timer temporizador;

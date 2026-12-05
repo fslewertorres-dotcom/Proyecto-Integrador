@@ -11,7 +11,6 @@ namespace EcoResiduos.Persistence
     /// </summary>
     public class DataStore<T> : IDataStore<T> where T : class, IFactory<T>, ISerialize<T>
     {
-        private static readonly Encoding Utf8SinBom = new UTF8Encoding(false);
         private readonly string _path;
         private readonly string? _encabezado;
 
@@ -28,23 +27,26 @@ namespace EcoResiduos.Persistence
 
             try
             {
-                using var sr = new StreamReader(_path, Encoding.UTF8);
-                int numeroLinea = 0;
-                while (!sr.EndOfStream)
+                using (StreamReader sr = new StreamReader(_path, Encoding.UTF8))
                 {
-                    string linea = sr.ReadLine() ?? string.Empty;
-                    numeroLinea++;
-                    if (string.IsNullOrWhiteSpace(linea) || linea.TrimStart().StartsWith('#'))
-                        continue;
+                    int numeroLinea = 0;
+                    while (!sr.EndOfStream)
+                    {
+                        string linea = sr.ReadLine() ?? string.Empty;
+                        numeroLinea++;
+                        if (string.IsNullOrWhiteSpace(linea) || linea.TrimStart().StartsWith('#'))
+                            continue;
 
-                    try
-                    {
-                        lista.Add(T.Create(linea));
-                    }
-                    catch (Exception ex) when (ex is FormatException || ex is OverflowException || ex is ArgumentException)
-                    {
-                        throw new DatosInvalidosException(
-                            $"Error en el archivo {Path.GetFileName(_path)}, línea {numeroLinea}: {ex.Message}", ex);
+                        try
+                        {
+                            lista.Add(T.Create(linea));
+                        }
+                        catch (Exception ex)
+                        {
+                            // Cualquier error al convertir la línea significa que esa línea del archivo está mal
+                            throw new DatosInvalidosException(
+                                $"Error en el archivo {Path.GetFileName(_path)}, línea {numeroLinea}: {ex.Message}", ex);
+                        }
                     }
                 }
             }
@@ -60,9 +62,13 @@ namespace EcoResiduos.Persistence
             try
             {
                 CrearCarpeta();
-                File.WriteAllText(_path, ConstruirTexto(list), Utf8SinBom);
+                File.WriteAllText(_path, ConstruirTexto(list));
             }
-            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            catch (IOException ex)
+            {
+                throw new EcoResiduosException($"No se pudo guardar {Path.GetFileName(_path)}: {ex.Message}", ex);
+            }
+            catch (UnauthorizedAccessException ex)
             {
                 throw new EcoResiduosException($"No se pudo guardar {Path.GetFileName(_path)}: {ex.Message}", ex);
             }
@@ -75,9 +81,13 @@ namespace EcoResiduos.Persistence
             {
                 CrearCarpeta();
                 string texto = ConstruirTexto(list);
-                await File.WriteAllTextAsync(_path, texto, Utf8SinBom);
+                await File.WriteAllTextAsync(_path, texto);
             }
-            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            catch (IOException ex)
+            {
+                throw new EcoResiduosException($"No se pudo guardar {Path.GetFileName(_path)}: {ex.Message}", ex);
+            }
+            catch (UnauthorizedAccessException ex)
             {
                 throw new EcoResiduosException($"No se pudo guardar {Path.GetFileName(_path)}: {ex.Message}", ex);
             }

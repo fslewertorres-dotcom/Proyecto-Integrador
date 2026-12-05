@@ -71,10 +71,10 @@
 ## 6. Proceso administrativo aplicado (PODC)
 | Fase | Qué se hace en EcoResiduos | Soporte en el software |
 |---|---|---|
-| **Planeación** | Metas (cero desbordamientos, más aprovechamiento), ubicación de los puntos ecológicos | Módulo de cálculo (predicción y ubicación óptima) |
+| **Planeación** | Metas (cero desbordamientos, más aprovechamiento), ubicación de los puntos ecológicos | Predicción de llenado |
 | **Organización** | Roles y responsabilidades: administrador configura, operario ejecuta; distribución de contenedores por punto | Login con roles; Puntos, Contenedores, Vías, Usuarios |
 | **Dirección** | Orden de trabajo diaria al operario (la ruta paso a paso); campañas de separación a residentes | Mapa y ruta del día |
-| **Control** | Medir, comparar con las metas y corregir | Histórico e Indicadores |
+| **Control** | Medir, comparar con las metas y corregir | Histórico de recolecciones |
 
 ## 7. Plan de implementación
 | Fase | Actividades | Responsable | Tiempo |
@@ -91,7 +91,7 @@
 | Aprovechamiento | kg (blanco + verde) ÷ kg totales × 100 | ≥ 80 % | Mensual | 80,3 % |
 | Generación por vivienda | kg de puntos ecológicos ÷ 96 ÷ días | ≤ 2,24 kg/día | Mensual | 2,22 kg/día |
 | Eficiencia de la ruta | (1 − d priorizada ÷ d ronda fija) × 100 | ≥ 25 % | Semanal | 29 % |
-| Contenedores sobre el 80 % | Cantidad al momento de la ronda | 0 obligatorios sin atender | Diaria | Ver Indicadores |
+| Contenedores sobre el 80 % | Cantidad al momento de la ronda | 0 obligatorios sin atender | Diaria | Ver Mapa → pestaña Prioridad |
 | Frecuencia por punto | Recolecciones ÷ semanas | Según demanda (no fija) | Semanal | 2,1 a 13,2 por semana |
 
 ## 9. Análisis de viabilidad e impacto

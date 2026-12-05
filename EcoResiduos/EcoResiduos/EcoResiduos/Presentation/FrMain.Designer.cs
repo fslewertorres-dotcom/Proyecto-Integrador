@@ -31,8 +31,7 @@ namespace EcoResiduos.Presentation
             mnuMapa = new ToolStripMenuItem();
             mnuAnalisis = new ToolStripMenuItem();
             mnuHistorico = new ToolStripMenuItem();
-            mnuCalculos = new ToolStripMenuItem();
-            mnuIndicadores = new ToolStripMenuItem();
+            mnuPrediccion = new ToolStripMenuItem();
             estado = new StatusStrip();
             lblUsuario = new ToolStripStatusLabel();
             lblReloj = new ToolStripStatusLabel();
@@ -116,7 +115,7 @@ namespace EcoResiduos.Presentation
             // 
             // mnuAnalisis
             // 
-            mnuAnalisis.DropDownItems.AddRange(new ToolStripItem[] { mnuHistorico, mnuCalculos, mnuIndicadores });
+            mnuAnalisis.DropDownItems.AddRange(new ToolStripItem[] { mnuHistorico, mnuPrediccion });
             mnuAnalisis.Name = "mnuAnalisis";
             mnuAnalisis.Text = "A&nálisis";
             // 
@@ -126,17 +125,11 @@ namespace EcoResiduos.Presentation
             mnuHistorico.Text = "Histórico de recolecciones";
             mnuHistorico.Click += mnuHistorico_Click;
             // 
-            // mnuCalculos
+            // mnuPrediccion
             // 
-            mnuCalculos.Name = "mnuCalculos";
-            mnuCalculos.Text = "Módulo de cálculo";
-            mnuCalculos.Click += mnuCalculos_Click;
-            // 
-            // mnuIndicadores
-            // 
-            mnuIndicadores.Name = "mnuIndicadores";
-            mnuIndicadores.Text = "Indicadores";
-            mnuIndicadores.Click += mnuIndicadores_Click;
+            mnuPrediccion.Name = "mnuPrediccion";
+            mnuPrediccion.Text = "Predicción de llenado";
+            mnuPrediccion.Click += mnuPrediccion_Click;
             // 
             // estado
             // 
@@ -171,7 +164,6 @@ namespace EcoResiduos.Presentation
             Name = "FrMain";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "EcoResiduos";
-            WindowState = FormWindowState.Maximized;
             FormClosing += FrMain_FormClosing;
             menuPrincipal.ResumeLayout(false);
             menuPrincipal.PerformLayout();
@@ -197,8 +189,7 @@ namespace EcoResiduos.Presentation
         private ToolStripMenuItem mnuMapa;
         private ToolStripMenuItem mnuAnalisis;
         private ToolStripMenuItem mnuHistorico;
-        private ToolStripMenuItem mnuCalculos;
-        private ToolStripMenuItem mnuIndicadores;
+        private ToolStripMenuItem mnuPrediccion;
         private StatusStrip estado;
         private ToolStripStatusLabel lblUsuario;
         private ToolStripStatusLabel lblReloj;

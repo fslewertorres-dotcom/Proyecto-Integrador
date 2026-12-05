@@ -117,7 +117,7 @@ El conjunto de estudio aún **está en construcción** (96 casas de un piso, pis
 - Los datos simulados se presentan como simulados, nunca como mediciones reales.
 
 ## 13. Sistematización y análisis
-- Los datos quedan en archivos `.txt`. El software calcula los indicadores (Análisis → Indicadores) para el periodo que se elija.
+- Los datos quedan en archivos `.txt` y el histórico se consulta en Análisis → Histórico de recolecciones.
 - El análisis es descriptivo:
   - totales y porcentajes por tipo de residuo;
   - frecuencia de recolección por punto;
