@@ -9,16 +9,12 @@
     <RootNamespace>EcoResiduos</RootNamespace>
   </PropertyGroup>
 
-  <!-- Los archivos de datos se copian junto al .exe (bin\Debug\net10.0-windows\Data).
-       PreserveNewest: solo se copian si el de la carpeta Data del proyecto es más nuevo,
-       así no se pierden los cambios que hace el programa al guardar. -->
   <ItemGroup>
     <None Update="Data\*.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>
 
-  <!-- Le indica a Visual Studio cuáles archivos son formularios, para abrirlos en el diseñador. -->
   <ItemGroup>
     <Compile Update="Presentation\FrLogin.cs">
       <SubType>Form</SubType>

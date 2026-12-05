@@ -5,15 +5,10 @@ using EcoResiduos.Tools;
 
 namespace EcoResiduos.Presentation
 {
-    /// <summary>
-    /// Predicción de llenado (integral): cuándo se va a llenar el contenedor elegido.
-    /// Muestra solo el resultado y una explicación corta; el desarrollo matemático está en Documentos.
-    /// </summary>
     public partial class FrPrediccion : Form
     {
         private readonly Contexto _ctx = Contexto.Instancia;
 
-        // Contenedores en el mismo orden en que aparecen en la lista desplegable.
         private readonly Contenedor[] _contenedores;
 
         public FrPrediccion()
@@ -40,7 +35,6 @@ namespace EcoResiduos.Presentation
                 DateTime ahora = _ctx.Reloj;
                 double horas = Prediccion.HorasParaLlenarse(c, p.Tipo, ahora);
 
-                // Resultado principal
                 if (double.IsInfinity(horas))
                 {
                     lblResultadoValor.Text = "Más de 1 semana";
@@ -60,14 +54,12 @@ namespace EcoResiduos.Presentation
                 else
                     lblComparacion.Text = "Si la basura cayera siempre al mismo ritmo serían " + horasConstante.ToString("0.0") + " horas.";
 
-                // Nivel actual
                 double porcentaje = c.Porcentaje;
                 pnlNivelRelleno.Width = (int)(pnlNivelBarra.Width * Math.Min(100, porcentaje) / 100);
                 pnlNivelRelleno.BackColor = ColorSegunNivel(porcentaje);
                 lblNivelTexto.Text = c.NivelLitros.ToString("0") + " de " + c.CapacidadLitros.ToString("0") +
                                      " litros (" + porcentaje.ToString("0") + " %)";
 
-                // Gráfico: nivel cada 3 horas
                 double[] valores = new double[9];
                 string[] etiquetas = new string[9];
                 for (int i = 0; i <= 8; i++)

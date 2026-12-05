@@ -2,7 +2,6 @@ using EcoResiduos.Contracts;
 
 namespace EcoResiduos.Domain
 {
-    /// <summary>Tramo de vía entre dos puntos. Es una arista (no dirigida) del grafo.</summary>
     public class Via : IEntity<long>, IFactory<Via>, ISerialize<Via>
     {
         public long Id { get; set; }

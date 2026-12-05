@@ -5,7 +5,6 @@ using EcoResiduos.Infraestructure;
 
 namespace EcoResiduos.Services
 {
-    /// <summary>Reglas para editar las vías (aristas del grafo).</summary>
     public class ServicioVias
     {
         private readonly Contexto _ctx;
@@ -15,7 +14,6 @@ namespace EcoResiduos.Services
             _ctx = contexto;
         }
 
-        /// <summary>Longitud del segmento entre dos puntos: ‖B − A‖ = √((x₂−x₁)² + (y₂−y₁)²).</summary>
         public double DistanciaEuclidiana(long origenId, long destinoId)
         {
             PuntoRecoleccion a = _ctx.Puntos.GetById(origenId) ?? throw new ValidacionException($"No existe el punto {origenId}.");
@@ -23,10 +21,6 @@ namespace EcoResiduos.Services
             return Math.Round(Math.Sqrt((b.X - a.X) * (b.X - a.X) + (b.Y - a.Y) * (b.Y - a.Y)), 2);
         }
 
-        /// <summary>
-        /// Vuelve a calcular la distancia de todas las vías con las coordenadas actuales
-        /// (por si alguien cambió el archivo a mano o movió un punto). Devuelve cuántas cambiaron.
-        /// </summary>
         public int RecalcularDistancias()
         {
             int cambiadas = 0;
@@ -36,14 +30,13 @@ namespace EcoResiduos.Services
                 if (Math.Abs(distancia - v.DistanciaMetros) > 0.005)
                 {
                     v.DistanciaMetros = distancia;
-                    _ctx.Vias.Update(v);   // así el mapa se entera del cambio
+                    _ctx.Vias.Update(v);
                     cambiadas++;
                 }
             }
             return cambiadas;
         }
 
-        /// <summary>Valida la vía y, si la distancia es 0, la calcula con las coordenadas.</summary>
         public Via Preparar(long id, long origenId, long destinoId, double distancia)
         {
             if (id <= 0) throw new ValidacionException("El Id debe ser mayor que cero.");
@@ -54,7 +47,6 @@ namespace EcoResiduos.Services
             if (distancia < 0)
                 throw new ValidacionException("La distancia no puede ser negativa.");
 
-            // No se permiten dos vías entre los mismos puntos (en cualquier sentido, porque el grafo no es dirigido)
             foreach (Via v in _ctx.Vias.GetAll())
             {
                 bool mismoPar = (v.OrigenId == origenId && v.DestinoId == destinoId)
@@ -72,10 +64,6 @@ namespace EcoResiduos.Services
             };
         }
 
-        /// <summary>
-        /// Puntos con contenedores a los que no se puede llegar desde el acopio (Dijkstra da infinito).
-        /// Sirve para avisar si al borrar una vía el conjunto quedó "partido".
-        /// </summary>
         public List<string> PuntosInalcanzables()
         {
             Grafo grafo = _ctx.ConstruirGrafo();

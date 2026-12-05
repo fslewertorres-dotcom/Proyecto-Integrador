@@ -1,6 +1,5 @@
 namespace EcoResiduos.Domain
 {
-    /// <summary>Rectángulo en metros (origen arriba a la izquierda, Y crece hacia abajo como en la pantalla).</summary>
     public struct Rectangulo
     {
         public double X { get; set; }
@@ -17,7 +16,6 @@ namespace EcoResiduos.Domain
         }
     }
 
-    /// <summary>Una casa del conjunto: su número, la hilera, la vía a la que da y su lote.</summary>
     public class Casa
     {
         public int Numero { get; set; }
@@ -48,11 +46,6 @@ namespace EcoResiduos.Domain
         }
     }
 
-    /// <summary>
-    /// Geometría fija del conjunto (96 casas de 6 × 16 m en 8 hileras de 12, 4 vías internas).
-    /// Los puntos de recolección y las vías del grafo están en los .txt; aquí solo está la geometría
-    /// que se dibuja en el mapa.
-    /// </summary>
     public static class PlanoConjunto
     {
         public const double LoteAncho = 120;
@@ -61,9 +54,7 @@ namespace EcoResiduos.Domain
         public const double FondoCasa = 16;
         public const int CasasPorHilera = 12;
 
-        /// <summary>Y superior de cada hilera. Entre cada par hay una vía de 6 m.</summary>
         private static readonly double[] YHileras = { 0, 22, 38, 60, 76, 98, 114, 136 };
-        /// <summary>Y del centro de cada vía interna.</summary>
         public static readonly double[] YVias = { 19, 57, 95, 133 };
 
         public static readonly Rectangulo ViaPrincipal = new Rectangulo(0, 0, 8, 160);
@@ -93,7 +84,6 @@ namespace EcoResiduos.Domain
                 for (int c = 0; c < CasasPorHilera; c++)
                 {
                     Rectangulo lote = new Rectangulo(8 + c * FrenteCasa, YHileras[h], FrenteCasa, FondoCasa);
-                    // Las vías se numeran de abajo hacia arriba: hileras 7-8 dan a la vía 1, 5-6 a la vía 2, ..., 1-2 a la vía 4.
                     casas[n] = new Casa(n + 1, h + 1, YVias.Length - h / 2, lote);
                     n++;
                 }

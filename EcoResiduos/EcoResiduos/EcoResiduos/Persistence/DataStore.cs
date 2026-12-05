@@ -5,10 +5,6 @@ using EcoResiduos.Exceptions;
 
 namespace EcoResiduos.Persistence
 {
-    /// <summary>
-    /// Guarda y carga cualquier entidad en un archivo de texto, una línea por objeto.
-    /// Las líneas vacías o que empiezan con '#' se ignoran (sirven de encabezado).
-    /// </summary>
     public class DataStore<T> : IDataStore<T> where T : class, IFactory<T>, ISerialize<T>
     {
         private readonly string _path;
@@ -43,7 +39,6 @@ namespace EcoResiduos.Persistence
                         }
                         catch (Exception ex)
                         {
-                            // Cualquier error al convertir la línea significa que esa línea del archivo está mal
                             throw new DatosInvalidosException(
                                 $"Error en el archivo {Path.GetFileName(_path)}, línea {numeroLinea}: {ex.Message}", ex);
                         }
@@ -74,7 +69,6 @@ namespace EcoResiduos.Persistence
             }
         }
 
-        /// <summary>Versión asíncrona: la ventana no se congela mientras se escribe el archivo.</summary>
         public async Task SaveAllAsync(Lista<T> list)
         {
             try
@@ -97,7 +91,6 @@ namespace EcoResiduos.Persistence
         {
             var sb = new StringBuilder();
             if (_encabezado != null) sb.AppendLine(_encabezado);
-            // REFACTOR: antes se recorría con for + ElementAt(i) → O(n²). Ahora foreach → O(n).
             foreach (T dato in list)
                 sb.AppendLine(T.Serialize(dato));
             return sb.ToString();

@@ -6,7 +6,6 @@ using EcoResiduos.Tools;
 
 namespace EcoResiduos.Presentation
 {
-    /// <summary>Edición de las vías del conjunto (aristas del grafo).</summary>
     public partial class FrVias : Form
     {
         private readonly Contexto _ctx = Contexto.Instancia;
@@ -28,7 +27,6 @@ namespace EcoResiduos.Presentation
         {
             combo.DisplayMember = nameof(PuntoRecoleccion.Nombre);
             combo.ValueMember = nameof(PuntoRecoleccion.Id);
-            // Cada combo necesita su propia lista; si comparten la misma, al cambiar uno cambia el otro.
             List<PuntoRecoleccion> puntos = new List<PuntoRecoleccion>();
             foreach (PuntoRecoleccion p in _ctx.Puntos.GetAll())
             {
@@ -37,7 +35,6 @@ namespace EcoResiduos.Presentation
             combo.DataSource = puntos;
         }
 
-        // La distancia se calcula sola cada vez que cambia el origen o el destino.
         private void cbOrigen_SelectedIndexChanged(object? sender, EventArgs e)
         {
             ActualizarDistancia();
@@ -79,7 +76,6 @@ namespace EcoResiduos.Presentation
             ActualizarDistancia();
         }
 
-        /// <summary>Muestra la distancia entre el origen y el destino elegidos (solo lectura).</summary>
         private void ActualizarDistancia()
         {
             txtDistancia.Text = "—";
@@ -92,7 +88,6 @@ namespace EcoResiduos.Presentation
             }
         }
 
-        // La distancia se pasa en 0 para que el servicio la calcule siempre con las coordenadas.
         private Via LeerFormulario()
         {
             long origen = 0;

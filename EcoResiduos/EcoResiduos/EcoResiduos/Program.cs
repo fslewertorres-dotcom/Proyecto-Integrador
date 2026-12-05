@@ -13,13 +13,12 @@ namespace EcoResiduos
         {
             ApplicationConfiguration.Initialize();
 
-            // Cualquier excepción que se escape de un evento se muestra en un mensaje en vez de cerrar el programa.
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
             Application.ThreadException += Application_ThreadException;
 
             try
             {
-                Contexto contexto = Contexto.Instancia;   // carga los .txt
+                Contexto contexto = Contexto.Instancia;
                 new ServicioAutenticacion(contexto.Usuarios).CrearUsuariosPorDefecto();
             }
             catch (EcoResiduosException ex)
@@ -29,8 +28,6 @@ namespace EcoResiduos
                 return;
             }
 
-            // Ciclo de sesiones: login → ventana principal. Si el usuario usa Archivo → Salir,
-            // se cierra la sesión y vuelve a aparecer el login. Si cierra el login o la ventana con la X, el programa termina.
             while (true)
             {
                 using (var login = new FrLogin())
@@ -50,7 +47,6 @@ namespace EcoResiduos
             }
         }
 
-        /// <summary>Muestra el error que se escapó de un evento sin cerrar el programa.</summary>
         private static void Application_ThreadException(object? sender, ThreadExceptionEventArgs e)
         {
             Tool.MostrarError(e.Exception);

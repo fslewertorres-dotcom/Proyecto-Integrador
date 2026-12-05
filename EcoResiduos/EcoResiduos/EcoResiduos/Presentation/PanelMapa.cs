@@ -6,28 +6,20 @@ using EcoResiduos.Tools;
 
 namespace EcoResiduos.Presentation
 {
-    /// <summary>
-    /// Dibuja el plano del conjunto con GDI+: lote, vías, casas, zonas sociales, puntos de recolección,
-    /// la ruta del día (con flechas y el orden de las paradas) y el carrito del operario cuando se recoge.
-    /// Las coordenadas del modelo están en metros; aquí se convierten a píxeles con una escala.
-    /// </summary>
     public class PanelMapa : Panel
     {
         private Contexto? _ctx;
         private Ruta? _ruta;
 
-        // Estado de la animación
         private Coordenada? _carrito;
         private int _tramosRecorridos;
         private readonly List<long> _puntosAtendidos = new List<long>();
 
-        // Conversión metros → píxeles (se calcula en cada OnPaint)
         private float _escala = 1;
         private float _origenX;
         private float _origenY;
         private const float AltoLeyenda = 30;
 
-        // Tooltip al pasar el mouse sobre un punto
         private readonly ToolTip _ayuda = new ToolTip();
         private long _puntoBajoMouse = -1;
 
@@ -51,7 +43,6 @@ namespace EcoResiduos.Presentation
             Invalidate();
         }
 
-        /// <summary>Mueve el carrito del operario (posición en metros) y marca cuántos tramos ya recorrió.</summary>
         public void MoverCarrito(Coordenada? posicion, int tramosRecorridos)
         {
             _carrito = posicion;
@@ -91,7 +82,6 @@ namespace EcoResiduos.Presentation
             float altoDisponible = Height - 2 * margen - AltoLeyenda;
             _escala = Math.Min(anchoDisponible / (float)PlanoConjunto.LoteAncho, altoDisponible / (float)PlanoConjunto.LoteAlto);
             if (_escala < 0.1f) _escala = 0.1f;
-            // Centrar el plano en el panel
             _origenX = (Width - (float)PlanoConjunto.LoteAncho * _escala) / 2;
             _origenY = margen;
         }
@@ -116,7 +106,6 @@ namespace EcoResiduos.Presentation
             DibujarLeyenda(g);
         }
 
-        // ---------------------------------------------------------------- terreno y vías
         private void DibujarTerreno(Graphics g)
         {
             RectangleF lote = APantalla(new Rectangulo(0, 0, PlanoConjunto.LoteAncho, PlanoConjunto.LoteAlto));
@@ -133,7 +122,6 @@ namespace EcoResiduos.Presentation
                     g.FillRectangle(via, APantalla(PlanoConjunto.ViaInterna(i)));
             }
 
-            // Línea blanca discontinua en el centro de las vías
             using (Pen linea = new Pen(Color.White, 1.2f))
             {
                 linea.DashStyle = DashStyle.Dash;
@@ -142,11 +130,10 @@ namespace EcoResiduos.Presentation
                     g.DrawLine(linea, APantalla(9, PlanoConjunto.YVias[i]), APantalla(80, PlanoConjunto.YVias[i]));
             }
 
-            // Entrada
             using (Font fuente = new Font("Segoe UI", 7.5F, FontStyle.Bold))
             using (SolidBrush pincel = new SolidBrush(Tema.VerdeOscuro))
             {
-                PointF entrada = APantalla(24, 152);   // a la derecha de la etiqueta "Acopio" para no montarse
+                PointF entrada = APantalla(24, 152);
                 g.DrawString("▲ ENTRADA", fuente, pincel, entrada.X, entrada.Y);
             }
         }
@@ -189,14 +176,12 @@ namespace EcoResiduos.Presentation
                 g.FillRectangle(casa, r);
                 g.DrawRectangle(borde, r.X, r.Y, r.Width, r.Height);
 
-                // Franja café del lado que da a la vía (como las puertas de las imágenes del conjunto)
                 bool daHaciaAbajo = (c.Hilera - 1) % 2 == 0;
                 float y = daHaciaAbajo ? r.Bottom - 2.5f : r.Y;
                 g.FillRectangle(puerta, r.X + r.Width * 0.3f, y, r.Width * 0.4f, 2.5f);
             }
         }
 
-        /// <summary>Las aristas del grafo, muy suaves, para que se vea que el plano es un grafo.</summary>
         private void DibujarGrafo(Graphics g)
         {
             if (_ctx == null) return;
@@ -210,7 +195,6 @@ namespace EcoResiduos.Presentation
             }
         }
 
-        // ---------------------------------------------------------------- ruta
         private List<PointF> PuntosDelRecorrido()
         {
             List<PointF> puntos = new List<PointF>();
@@ -228,7 +212,6 @@ namespace EcoResiduos.Presentation
             List<PointF> puntos = PuntosDelRecorrido();
             if (puntos.Count < 2) return;
 
-            // 1. "Sombra" ancha para que la ruta resalte sobre las vías
             using (Pen sombra = new Pen(Color.FromArgb(70, Tema.Ambar), 10))
             {
                 sombra.LineJoin = LineJoin.Round;
@@ -237,7 +220,6 @@ namespace EcoResiduos.Presentation
                 g.DrawLines(sombra, puntos.ToArray());
             }
 
-            // 2. Cada tramo: verde si ya se recorrió, ámbar si falta
             using Pen pendiente = new Pen(Tema.Ambar, 3.5f);
             using Pen hecho = new Pen(Tema.Verde, 3.5f);
             pendiente.StartCap = LineCap.Round; pendiente.EndCap = LineCap.Round;
@@ -250,15 +232,14 @@ namespace EcoResiduos.Presentation
             }
         }
 
-        /// <summary>Triángulo en la mitad del tramo que indica el sentido del recorrido.</summary>
         private static void DibujarFlecha(Graphics g, PointF desde, PointF hasta, Color color)
         {
             float dx = hasta.X - desde.X;
             float dy = hasta.Y - desde.Y;
             float largo = (float)Math.Sqrt(dx * dx + dy * dy);
-            if (largo < 18) return;   // tramo muy corto: no cabe la flecha
+            if (largo < 18) return;
 
-            float ux = dx / largo, uy = dy / largo;          // dirección
+            float ux = dx / largo, uy = dy / largo;
             PointF medio = new PointF(desde.X + dx / 2, desde.Y + dy / 2);
             const float tam = 6;
             PointF punta = new PointF(medio.X + ux * tam, medio.Y + uy * tam);
@@ -268,12 +249,10 @@ namespace EcoResiduos.Presentation
             g.FillPolygon(pincel, new PointF[] { punta, izquierda, derecha });
         }
 
-        // ---------------------------------------------------------------- puntos
         private void DibujarPuntos(Graphics g)
         {
             if (_ctx == null) return;
 
-            // Número de parada de cada punto en la ruta
             Dictionary<long, int> ordenParada = new Dictionary<long, int>();
             if (_ruta != null)
             {
@@ -309,7 +288,6 @@ namespace EcoResiduos.Presentation
                     continue;
                 }
 
-                // Punto con contenedores: color según el contenedor más lleno
                 double maximo = 0;
                 foreach (Contenedor cont in _ctx.ContenedoresDe(punto.Id))
                     maximo = Math.Max(maximo, cont.Porcentaje);
@@ -323,7 +301,6 @@ namespace EcoResiduos.Presentation
                 using (Pen borde = new Pen(Color.White, 2))
                     g.DrawEllipse(borde, c.X - radio, c.Y - radio, 2 * radio, 2 * radio);
 
-                // Porcentaje en una etiqueta blanca debajo del punto
                 string porcentaje = maximo.ToString("0") + "%";
                 SizeF t = g.MeasureString(porcentaje, fuente);
                 RectangleF etiqueta = new RectangleF(c.X - t.Width / 2 - 2, c.Y + radio + 1, t.Width + 4, t.Height);
@@ -332,11 +309,9 @@ namespace EcoResiduos.Presentation
                 using (SolidBrush texto = new SolidBrush(Tema.Texto))
                     g.DrawString(porcentaje, fuente, texto, etiqueta.X + 2, etiqueta.Y);
 
-                // Ya se recogió en esta ronda: chulo verde
                 if (_puntosAtendidos.Contains(punto.Id))
                     DibujarTextoCentrado(g, "✓", fuenteNumero, Brushes.White, c);
 
-                // Número de parada
                 if (ordenParada.ContainsKey(punto.Id))
                 {
                     PointF esquina = new PointF(c.X + 9, c.Y - 9);
@@ -347,7 +322,6 @@ namespace EcoResiduos.Presentation
             }
         }
 
-        // ---------------------------------------------------------------- carrito
         private void DibujarCarrito(Graphics g)
         {
             if (_carrito == null) return;
@@ -370,7 +344,6 @@ namespace EcoResiduos.Presentation
             g.DrawString("Operario", fuente, Brushes.White, etiqueta.X + 3, etiqueta.Y);
         }
 
-        // ---------------------------------------------------------------- leyenda
         private void DibujarLeyenda(Graphics g)
         {
             float y = Height - AltoLeyenda + 4;
@@ -384,7 +357,6 @@ namespace EcoResiduos.Presentation
             x = ItemLeyenda(g, x, y, Tema.Ambar, "Ruta", fuente, texto, false);
             ItemLeyenda(g, x, y, Tema.VerdeOscuro, "Recorrido", fuente, texto, false);
 
-            // Escala gráfica de 10 m
             float largo = 10 * _escala;
             float xEscala = Width - largo - 40;
             using (Pen negro = new Pen(Tema.Texto, 2))
@@ -404,14 +376,12 @@ namespace EcoResiduos.Presentation
             return x + ancho + 3 + g.MeasureString(texto, fuente).Width + 10;
         }
 
-        // ---------------------------------------------------------------- ayudas de dibujo
         private static void DibujarTextoCentrado(Graphics g, string texto, Font fuente, Brush pincel, PointF centro)
         {
             SizeF t = g.MeasureString(texto, fuente);
             g.DrawString(texto, fuente, pincel, centro.X - t.Width / 2, centro.Y - t.Height / 2);
         }
 
-        /// <summary>Rectángulo con esquinas redondeadas.</summary>
         private static GraphicsPath Redondeado(RectangleF r, float radio)
         {
             GraphicsPath camino = new GraphicsPath();
@@ -424,7 +394,6 @@ namespace EcoResiduos.Presentation
             return camino;
         }
 
-        // ---------------------------------------------------------------- tooltip
         protected override void OnMouseMove(MouseEventArgs e)
         {
             base.OnMouseMove(e);

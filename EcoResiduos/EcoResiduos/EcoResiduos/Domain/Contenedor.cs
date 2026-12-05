@@ -9,7 +9,6 @@ namespace EcoResiduos.Domain
         public TipoResiduo Tipo { get; set; }
         public double CapacidadLitros { get; set; }
         public double NivelLitros { get; set; }
-        /// <summary>Litros por hora en promedio semanal. El modelo la multiplica por factores de hora y día.</summary>
         public double TasaBaseLitrosHora { get; set; }
 
         public double Porcentaje

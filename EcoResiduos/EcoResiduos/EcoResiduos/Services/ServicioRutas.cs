@@ -6,11 +6,8 @@ namespace EcoResiduos.Services
 {
     public class Ruta
     {
-        /// <summary>Puntos donde el operario se detiene, en orden.</summary>
         public Lista<long> Paradas { get; } = new Lista<long>();
-        /// <summary>Todos los nodos por los que pasa (incluye intersecciones), para dibujarla.</summary>
         public Lista<long> Recorrido { get; } = new Lista<long>();
-        /// <summary>Metros de cada tramo: acopio → parada 1, parada 1 → parada 2, ..., última → acopio.</summary>
         public Lista<double> DistanciasTramos { get; } = new Lista<double>();
         public double DistanciaMetros { get; set; }
         public int ContenedoresAVaciar { get; set; }
@@ -19,12 +16,6 @@ namespace EcoResiduos.Services
         public double Costo { get { return ModeloCosto.Costo(DistanciaMetros, ContenedoresAVaciar); } }
     }
 
-    /// <summary>
-    /// Ruta del día con la heurística del VECINO MÁS CERCANO sobre distancias de Dijkstra:
-    /// desde el acopio, ir siempre al punto pendiente más cercano; al final volver al acopio.
-    /// Complejidad: k paradas × Dijkstra O((V+E) log V) = O(k (V+E) log V).
-    /// No garantiza la ruta perfecta (eso es el problema del viajante), pero es rápida y buena para pocos puntos.
-    /// </summary>
     public static class ServicioRutas
     {
         public static Ruta VecinoMasCercano(Grafo grafo, long inicio, List<long> puntosPorVisitar)
@@ -42,7 +33,6 @@ namespace EcoResiduos.Services
             {
                 ResultadoDijkstra distancias = grafo.Dijkstra(actual);
 
-                // Buscar el punto pendiente más cercano
                 long mejor = -1;
                 double mejorDistancia = double.PositiveInfinity;
                 foreach (long candidato in pendientes)
@@ -92,7 +82,7 @@ namespace EcoResiduos.Services
             {
                 if (primero)
                 {
-                    primero = false;   // el primero ya está en el recorrido
+                    primero = false;
                     continue;
                 }
                 ruta.Recorrido.Add(nodo);

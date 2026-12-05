@@ -5,10 +5,6 @@ using EcoResiduos.Exceptions;
 
 namespace EcoResiduos.Infraestructure
 {
-    /// <summary>
-    /// Punto único de acceso a los datos (Singleton, como RepositorioEstudiantes del proyecto anterior).
-    /// Los archivos están en la carpeta Data junto al .exe.
-    /// </summary>
     public sealed class Contexto
     {
         private static Contexto? _instancia;
@@ -29,10 +25,6 @@ namespace EcoResiduos.Infraestructure
         public Repository<Via, long> Vias { get; }
         public Repository<Recoleccion, long> Recolecciones { get; }
 
-        /// <summary>
-        /// Reloj de simulación. Todas las predicciones y recolecciones usan esta hora
-        /// (no la del PC), para poder simular días y fines de semana en la presentación.
-        /// </summary>
         public DateTime Reloj { get; set; }
 
         private readonly string _rutaReloj;
@@ -61,7 +53,6 @@ namespace EcoResiduos.Infraestructure
             {
                 if (File.Exists(_rutaReloj))
                 {
-                    // Se usa la primera línea que no esté vacía
                     foreach (string linea in File.ReadLines(_rutaReloj))
                     {
                         if (!string.IsNullOrWhiteSpace(linea))
@@ -73,7 +64,6 @@ namespace EcoResiduos.Infraestructure
             }
             catch (FormatException)
             {
-                // Si el archivo está dañado se arranca desde hoy a las 7:00
             }
             return DateTime.Today.AddHours(7);
         }
@@ -83,7 +73,6 @@ namespace EcoResiduos.Infraestructure
             return File.WriteAllTextAsync(_rutaReloj, Formato.Fecha(Reloj) + Environment.NewLine);
         }
 
-        /// <summary>Guarda todos los archivos en paralelo (Task.WhenAll).</summary>
         public async Task GuardarTodoAsync()
         {
             await Task.WhenAll(
@@ -95,7 +84,6 @@ namespace EcoResiduos.Infraestructure
                 GuardarRelojAsync());
         }
 
-        /// <summary>Versión sincrónica (se usa al cerrar el programa).</summary>
         public void GuardarTodo()
         {
             Usuarios.Commit();
@@ -106,7 +94,6 @@ namespace EcoResiduos.Infraestructure
             File.WriteAllText(_rutaReloj, Formato.Fecha(Reloj) + Environment.NewLine);
         }
 
-        /// <summary>Arma el grafo con los puntos (nodos) y las vías (aristas).</summary>
         public Grafo ConstruirGrafo()
         {
             var grafo = new Grafo();
@@ -153,7 +140,6 @@ namespace EcoResiduos.Infraestructure
             return punto + " · " + Formato.Nombre(c.Tipo);
         }
 
-        /// <summary>Siguiente Id libre (el mayor + 1).</summary>
         public static long SiguienteId<T>(Lista<T> lista) where T : IEntity<long>
         {
             long mayor = 0;

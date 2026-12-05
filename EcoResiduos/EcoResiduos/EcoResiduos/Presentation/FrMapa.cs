@@ -7,10 +7,6 @@ using EcoResiduos.Tools;
 
 namespace EcoResiduos.Presentation
 {
-    /// <summary>
-    /// Pantalla principal de la operación: mapa, cola de prioridad, ruta del día paso a paso
-    /// y la animación del operario recogiendo la ruta.
-    /// </summary>
     public partial class FrMapa : Form
     {
         private readonly Contexto _ctx = Contexto.Instancia;
@@ -21,24 +17,17 @@ namespace EcoResiduos.Presentation
         private bool _rutaTerminada;
         private readonly List<PasoRuta> _pasos = new List<PasoRuta>();
 
-        /// <summary>
-        /// Contenedores que se vacían en cada parada, guardados al calcular la ruta. Así la lista
-        /// paso a paso no cambia (ni muestra "vacía 0 contenedores") cuando la prioridad se recalcula
-        /// después de vaciar contenedores.
-        /// </summary>
         private readonly Dictionary<long, List<Contenedor>> _vaciarPorParada = new Dictionary<long, List<Contenedor>>();
 
-        /// <summary>Versión de los datos con los que se calculó la pantalla; si cambia, el mapa se actualiza al volver.</summary>
         private int _versionDatos;
 
-        // ---- Estado de la animación del carrito ----
-        private List<Coordenada> _camino = new List<Coordenada>();   // puntos (en metros) por donde pasa
-        private List<long> _nodosCamino = new List<long>();           // Id del punto en cada posición del camino
+        private List<Coordenada> _camino = new List<Coordenada>();
+        private List<long> _nodosCamino = new List<long>();
         private long[] _paradas = new long[0];
-        private int _tramo;            // tramo actual del camino (entre _camino[_tramo] y _camino[_tramo + 1])
-        private double _avance;        // metros avanzados dentro del tramo actual
-        private int _siguienteParada;  // índice en _paradas de la próxima parada
-        private int _pausa;            // "ticks" que el carrito se queda quieto mientras vacía
+        private int _tramo;
+        private double _avance;
+        private int _siguienteParada;
+        private int _pausa;
         private double _litrosRecogidos;
         private int _contenedoresRecogidos;
 
@@ -65,11 +54,6 @@ namespace EcoResiduos.Presentation
             }
         }
 
-        /// <summary>
-        /// Al volver a esta ventana se actualiza sola: si en otra ventana cambiaron los contenedores,
-        /// las ubicaciones o las vías, se vuelve a armar el grafo y la prioridad.
-        /// La ruta calculada se descarta porque ya no corresponde a los datos nuevos.
-        /// </summary>
         private void FrMapa_Activated(object? sender, EventArgs e)
         {
             if (Animando || _versionDatos == VersionDatos()) return;
@@ -89,10 +73,6 @@ namespace EcoResiduos.Presentation
             }
         }
 
-        /// <summary>
-        /// Suma los contadores de cambios de las ubicaciones, las vías y los contenedores.
-        /// Cada vez que otra ventana agrega, actualiza o elimina algo, la suma crece.
-        /// </summary>
         private int VersionDatos()
         {
             return _ctx.Puntos.Version + _ctx.Vias.Version + _ctx.Contenedores.Version;
@@ -103,9 +83,6 @@ namespace EcoResiduos.Presentation
             get { return temporizador.Enabled; }
         }
 
-        // =====================================================================
-        //  PRIORIDAD Y RESUMEN
-        // =====================================================================
         private void Recalcular()
         {
             _prioridad = ServicioPrioridad.Priorizar(_ctx.Contenedores.GetAll(), _ctx.Puntos.GetById, _ctx.Reloj);
@@ -126,7 +103,6 @@ namespace EcoResiduos.Presentation
             _versionDatos = VersionDatos();
         }
 
-        /// <summary>Contenedores que se vacían en la parada (los guardados al calcular la ruta).</summary>
         private List<Contenedor> ContenedoresDeParada(long puntoId)
         {
             return _vaciarPorParada.TryGetValue(puntoId, out List<Contenedor>? lista) ? lista : new List<Contenedor>();
@@ -151,7 +127,6 @@ namespace EcoResiduos.Presentation
             ArmarPasos();
         }
 
-        /// <summary>Llena la lista "Recorrido paso a paso" con la salida, cada parada y el regreso.</summary>
         private void ArmarPasos()
         {
             _pasos.Clear();
@@ -205,9 +180,6 @@ namespace EcoResiduos.Presentation
             foreach (PasoRuta paso in _pasos) lstPasos.Items.Add(paso);
         }
 
-        // =====================================================================
-        //  CALCULAR LA RUTA
-        // =====================================================================
         private async void btnCalcularRuta_Click(object? sender, EventArgs e)
         {
             await CalcularRutaAsync();
@@ -236,7 +208,6 @@ namespace EcoResiduos.Presentation
                 {
                     long acopio = _ctx.ObtenerAcopio().Id;
                     Grafo grafo = _grafo;
-                    // Tarea asíncrona: el cálculo corre en otro hilo y la ventana sigue respondiendo.
                     Ruta ruta = await Task.Run(() => ServicioRutas.VecinoMasCercano(grafo, acopio, paradas));
                     ruta.ContenedoresAVaciar = ServicioPrioridad.ContenedoresEnRuta(_prioridad);
                     _ruta = ruta;
@@ -255,9 +226,6 @@ namespace EcoResiduos.Presentation
             }
         }
 
-        // =====================================================================
-        //  RECOGER LA RUTA (animación)
-        // =====================================================================
         private async void btnRecogerRuta_Click(object? sender, EventArgs e)
         {
             if (Animando) return;
@@ -267,7 +235,6 @@ namespace EcoResiduos.Presentation
                 if (_ruta == null) return;
             }
 
-            // Se arma la lista de puntos (en metros) por donde pasa el carrito
             _camino = new List<Coordenada>();
             _nodosCamino = new List<long>();
             foreach (long id in _ruta.Recorrido)
@@ -295,7 +262,6 @@ namespace EcoResiduos.Presentation
             temporizador.Start();
         }
 
-        /// <summary>Cada 30 ms el carrito avanza unos metros por el camino.</summary>
         private void temporizador_Tick(object? sender, EventArgs e)
         {
             if (_pausa > 0)
@@ -318,11 +284,10 @@ namespace EcoResiduos.Presentation
                 }
                 else
                 {
-                    // Llegó al siguiente punto del camino
                     restante -= falta;
                     _tramo++;
                     _avance = 0;
-                    if (LlegarA(_nodosCamino[_tramo])) break;   // se detiene a vaciar
+                    if (LlegarA(_nodosCamino[_tramo])) break;
                 }
             }
 
@@ -347,10 +312,6 @@ namespace EcoResiduos.Presentation
             return Math.Sqrt((b.X - a.X) * (b.X - a.X) + (b.Y - a.Y) * (b.Y - a.Y));
         }
 
-        /// <summary>
-        /// Se llama cada vez que el carrito llega a un punto del camino.
-        /// Si es la próxima parada, vacía sus contenedores y devuelve true (el carrito se detiene un momento).
-        /// </summary>
         private bool LlegarA(long puntoId)
         {
             if (_siguienteParada >= _paradas.Length || _paradas[_siguienteParada] != puntoId)
@@ -367,12 +328,11 @@ namespace EcoResiduos.Presentation
                 }
                 catch (ValidacionException)
                 {
-                    // El contenedor ya estaba vacío: no hay nada que registrar
                 }
             }
 
             panelMapa.MarcarAtendido(puntoId);
-            int indicePaso = _siguienteParada + 1;          // el paso 0 es la salida
+            int indicePaso = _siguienteParada + 1;
             CambiarEstadoPaso(indicePaso, EstadoPaso.Hecho);
             CambiarEstadoPaso(indicePaso + 1, EstadoPaso.Actual);
             _siguienteParada++;
@@ -426,7 +386,6 @@ namespace EcoResiduos.Presentation
         private void FrMapa_FormClosing(object? sender, FormClosingEventArgs e)
         {
             if (!Animando) return;
-            // Si se cierra a mitad de la ronda se guarda lo que ya se recogió
             temporizador.Stop();
             try
             {
@@ -439,9 +398,6 @@ namespace EcoResiduos.Presentation
             }
         }
 
-        // =====================================================================
-        //  LISTA "RECORRIDO PASO A PASO" (dibujada a mano)
-        // =====================================================================
         private void lstPasos_DrawItem(object? sender, DrawItemEventArgs e)
         {
             if (e.Index < 0 || e.Index >= lstPasos.Items.Count) return;
@@ -456,7 +412,6 @@ namespace EcoResiduos.Presentation
             using (Pen linea = new Pen(Tema.Borde))
                 g.DrawLine(linea, r.Left + 10, r.Bottom - 1, r.Right - 10, r.Bottom - 1);
 
-            // Círculo con el número (verde = hecho, ámbar = actual, gris = pendiente)
             Color colorCirculo = Color.FromArgb(205, 212, 207);
             if (paso.Estado == EstadoPaso.Hecho) colorCirculo = Tema.Verde;
             if (paso.Estado == EstadoPaso.Actual) colorCirculo = Tema.Ambar;
@@ -482,9 +437,6 @@ namespace EcoResiduos.Presentation
             }
         }
 
-        // =====================================================================
-        //  SIMULAR TIEMPO Y VACIAR UN CONTENEDOR
-        // =====================================================================
         private async void btnSimular_Click(object? sender, EventArgs e)
         {
             if (Animando) return;
@@ -520,7 +472,7 @@ namespace EcoResiduos.Presentation
             if (dgvPrioridad.CurrentRow == null || Animando) return;
             try
             {
-                long id = Convert.ToInt64(dgvPrioridad.CurrentRow.Cells[1].Value);   // columna Id
+                long id = Convert.ToInt64(dgvPrioridad.CurrentRow.Cells[1].Value);
                 Contenedor? contenedor = _ctx.Contenedores.GetById(id);
                 if (contenedor == null) throw new ValidacionException("No existe el contenedor " + id + ".");
                 long operario = Sesion.UsuarioActual != null ? Sesion.UsuarioActual.Id : 0;
@@ -537,12 +489,11 @@ namespace EcoResiduos.Presentation
             }
         }
 
-        /// <summary>Pinta las filas: rojo = más del 80 %, amarillo = entra a la ruta.</summary>
         private void dgvPrioridad_CellFormatting(object? sender, DataGridViewCellFormattingEventArgs e)
         {
             if (e.RowIndex < 0 || e.CellStyle == null) return;
-            object? enRuta = dgvPrioridad.Rows[e.RowIndex].Cells[6].Value;   // columna EnRuta
-            object? motivo = dgvPrioridad.Rows[e.RowIndex].Cells[7].Value;   // columna Motivo
+            object? enRuta = dgvPrioridad.Rows[e.RowIndex].Cells[6].Value;
+            object? motivo = dgvPrioridad.Rows[e.RowIndex].Cells[7].Value;
             string texto = "";
             if (motivo is string) texto = (string)motivo;
             if (texto.StartsWith(ServicioPrioridad.MotivoObligatorio)) e.CellStyle.BackColor = Color.FromArgb(253, 226, 226);

@@ -2,21 +2,8 @@ using EcoResiduos.Domain;
 
 namespace EcoResiduos.Services.Calculo
 {
-    /// <summary>
-    /// FUNCIÓN DE VARIAS VARIABLES de generación de residuos:
-    ///
-    ///     G(lugar, día, hora) = tasaBase · Fh(lugar, hora) · Fd(lugar, día)      [litros / hora]
-    ///
-    /// - tasaBase: promedio semanal del contenedor. Sale de 0,64 kg por persona al día
-    ///   (MinAmbiente / DANE) × 3,5 personas por hogar (DANE, CNPV 2018) ≈ 2,24 kg por casa al día.
-    /// - Fh: forma de la curva del día. Se arma con "campanas" (gaussianas) en las horas pico:
-    ///       g(h; μ, σ) = e^(−(h−μ)² / (2σ²))
-    /// - Fd: cuánto más o menos se genera según el día (ej.: la zona de asados se usa el fin de semana).
-    /// Fh y Fd se normalizan (se dividen por su promedio) para que el promedio semanal de G sea tasaBase.
-    /// </summary>
     public static class ModeloGeneracion
     {
-        // Índices de los arreglos de días: 0 = domingo ... 6 = sábado (igual que DayOfWeek de .NET)
         private static readonly double[] DiasResidencial = { 1.3, 1, 1, 1, 1, 1, 1.3 };
         private static readonly double[] DiasPiscina = { 2.5, 0.7, 0.7, 0.7, 0.7, 0.7, 2.5 };
         private static readonly double[] DiasGimnasio = { 0.5, 1, 1, 1, 1, 1, 0.5 };
@@ -32,13 +19,11 @@ namespace EcoResiduos.Services.Calculo
                                   TipoPunto.ZonaAsados, TipoPunto.ParqueInfantil };
             foreach (TipoPunto tipo in tipos)
             {
-                // Promedio de la curva horaria (integral de 0 a 24 dividida entre 24, regla del punto medio)
                 const int n = 2400;
                 double suma = 0;
                 for (int i = 0; i < n; i++)
                     suma += HoraCruda(tipo, (i + 0.5) * 24.0 / n);
                 MediaHora[tipo] = suma / n;
-                // Promedio de los 7 días
                 double sumaDias = 0;
                 foreach (double valor in DiasCrudos(tipo))
                     sumaDias += valor;
@@ -56,15 +41,15 @@ namespace EcoResiduos.Services.Calculo
             switch (tipo)
             {
                 case TipoPunto.PuntoEcologico:
-                    return 0.3 + 1.0 * Campana(h, 7, 1.5) + 1.2 * Campana(h, 19.5, 2);   // mañana y noche
+                    return 0.3 + 1.0 * Campana(h, 7, 1.5) + 1.2 * Campana(h, 19.5, 2);
                 case TipoPunto.Piscina:
-                    return 0.05 + Campana(h, 14, 2.5);   // mediodía
+                    return 0.05 + Campana(h, 14, 2.5);
                 case TipoPunto.Gimnasio:
-                    return 0.05 + Campana(h, 6.5, 1) + Campana(h, 19, 1.5);   // antes y después del trabajo
+                    return 0.05 + Campana(h, 6.5, 1) + Campana(h, 19, 1.5);
                 case TipoPunto.ZonaAsados:
-                    return 0.02 + Campana(h, 13, 1.5) + 1.2 * Campana(h, 19.5, 1.5);   // almuerzo y noche
+                    return 0.02 + Campana(h, 13, 1.5) + 1.2 * Campana(h, 19.5, 1.5);
                 case TipoPunto.ParqueInfantil:
-                    return 0.05 + Campana(h, 16.5, 1.5);   // tarde
+                    return 0.05 + Campana(h, 16.5, 1.5);
                 default:
                     return 0;
             }
@@ -104,7 +89,6 @@ namespace EcoResiduos.Services.Calculo
             return GeneraResiduos(tipo) ? DiasCrudos(tipo)[(int)dia] / MediaDia[tipo] : 0;
         }
 
-        /// <summary>G(lugar, día, hora) en litros por hora.</summary>
         public static double Tasa(TipoPunto tipo, double tasaBase, DayOfWeek dia, double hora)
         {
             return tasaBase * FactorHora(tipo, hora) * FactorDia(tipo, dia);

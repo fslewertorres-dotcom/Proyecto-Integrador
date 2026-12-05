@@ -6,7 +6,6 @@ using EcoResiduos.Tools;
 
 namespace EcoResiduos.Presentation
 {
-    /// <summary>El administrador crea, modifica y elimina usuarios (por ejemplo, nuevos operarios).</summary>
     public partial class FrUsuarios : Form
     {
         private readonly Contexto _ctx = Contexto.Instancia;
@@ -35,7 +34,6 @@ namespace EcoResiduos.Presentation
         private void CargarTabla()
         {
             _cargando = true;
-            // Nunca se muestra el hash de la contraseña
             dgvUsuarios.Rows.Clear();
             foreach (Usuario u in _ctx.Usuarios.GetAll())
             {

@@ -2,18 +2,15 @@ using EcoResiduos.Contracts;
 
 namespace EcoResiduos.Domain
 {
-    /// <summary>Nodo del plano: punto ecológico, zona común, cuarto de acopio o intersección de vías.</summary>
     public class PuntoRecoleccion : IEntity<long>, IFactory<PuntoRecoleccion>, ISerialize<PuntoRecoleccion>
     {
         public long Id { get; set; }
         public string Nombre { get; set; } = string.Empty;
         public TipoPunto Tipo { get; set; }
-        /// <summary>Coordenadas en metros dentro del lote.</summary>
         public double X { get; set; }
         public double Y { get; set; }
         public int CasasAtendidas { get; set; }
 
-        /// <summary>Las intersecciones y el acopio son nodos del grafo pero no tienen contenedores.</summary>
         public bool TieneContenedores
         {
             get { return Tipo != TipoPunto.Interseccion && Tipo != TipoPunto.Acopio; }

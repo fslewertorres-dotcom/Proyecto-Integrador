@@ -6,11 +6,6 @@ using EcoResiduos.Tools;
 
 namespace EcoResiduos.Presentation
 {
-    /// <summary>
-    /// Histórico de recolecciones: ordenamiento con nuestro QuickSort y búsqueda binaria por fecha.
-    /// Se trabaja sobre un ARREGLO (copia de la lista enlazada) porque QuickSort y la búsqueda binaria
-    /// necesitan acceso por índice en O(1), que la lista enlazada no tiene.
-    /// </summary>
     public partial class FrHistorico : Form
     {
         private readonly Contexto _ctx = Contexto.Instancia;
@@ -52,7 +47,6 @@ namespace EcoResiduos.Presentation
             return c == null ? "(eliminado)" : _ctx.Describir(c);
         }
 
-        // ---- Comparadores para el QuickSort: negativo si a va antes, 0 si son iguales, positivo si a va después ----
         private static int CompararPorFecha(Recoleccion a, Recoleccion b)
         {
             return a.Fecha.CompareTo(b.Fecha);
@@ -83,13 +77,11 @@ namespace EcoResiduos.Presentation
             return b.ContenedorId.CompareTo(a.ContenedorId);
         }
 
-        /// <summary>La búsqueda binaria busca por la fecha de cada recolección.</summary>
         private static DateTime ObtenerFecha(Recoleccion r)
         {
             return r.Fecha;
         }
 
-        /// <summary>Elige el comparador según el campo y el sentido seleccionados.</summary>
         private Comparison<Recoleccion> Comparador()
         {
             bool descendente = cbSentido.SelectedIndex == 1;
@@ -131,7 +123,6 @@ namespace EcoResiduos.Presentation
             if (_datos.Length == 0) return;
             try
             {
-                // La búsqueda binaria SOLO funciona si el arreglo está ordenado por la misma clave.
                 Ordenamiento.QuickSort(_datos, CompararPorFecha);
                 cbCampo.SelectedIndex = 0;
                 cbSentido.SelectedIndex = 0;

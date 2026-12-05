@@ -25,7 +25,6 @@ namespace EcoResiduos.DynamicStructure
             Previos = previos;
         }
 
-        /// <summary>Distancia mínima hasta el nodo (infinito si no se puede llegar).</summary>
         public double DistanciaA(long nodo)
         {
             if (Distancias.ContainsKey(nodo))
@@ -36,12 +35,6 @@ namespace EcoResiduos.DynamicStructure
         }
     }
 
-    
-    /// Grafo no dirigido y ponderado con LISTA DE ADYACENCIA.
-    /// Nodos = puntos del plano (Id), aristas = tramos de vía con su distancia en metros.
-    /// Se eligió lista de adyacencia (y no matriz) porque el plano es poco denso:
-    /// 17 nodos y 19 aristas → la matriz tendría 289 celdas casi todas vacías.
-   
     public class Grafo
     {
         private readonly Dictionary<long, Lista<Arista>> _adyacencia = new Dictionary<long, Lista<Arista>>();
@@ -66,10 +59,6 @@ namespace EcoResiduos.DynamicStructure
             return _adyacencia.ContainsKey(id);
         }
 
-        /// Dijkstra: distancia mínima desde el origen hasta todos los nodos.
-        /// Usa nuestra ColaPrioridad (min-heap) → O((V + E) log V).
-        /// Si un nodo sale de la cola con una distancia vieja se ignora ("eliminación perezosa").
-       
         public ResultadoDijkstra Dijkstra(long origen)
         {
             if (!ContieneNodo(origen))
@@ -87,7 +76,7 @@ namespace EcoResiduos.DynamicStructure
             while (!cola.IsEmpty)
             {
                 long u = cola.Desencolar(out double distU);
-                if (distU > distancias[u]) continue;   // entrada vieja
+                if (distU > distancias[u]) continue;
 
                 foreach (Arista arista in _adyacencia[u])
                 {
@@ -103,10 +92,6 @@ namespace EcoResiduos.DynamicStructure
             return new ResultadoDijkstra(origen, distancias, previos);
         }
 
-        /// <summary>
-        /// Reconstruye el camino origen → destino usando una PILA (Stack de .NET):
-        /// los "previos" se leen del destino hacia atrás y la pila los devuelve en el orden correcto.
-        /// </summary>
         public static Lista<long> ReconstruirCamino(ResultadoDijkstra resultado, long destino)
         {
             var camino = new Lista<long>();

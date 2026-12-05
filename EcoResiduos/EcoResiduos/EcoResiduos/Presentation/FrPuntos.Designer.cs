@@ -61,9 +61,6 @@ namespace EcoResiduos.Presentation
             ((System.ComponentModel.ISupportInitialize)numCasas).BeginInit();
             ((System.ComponentModel.ISupportInitialize)errorProvider).BeginInit();
             SuspendLayout();
-            // 
-            // pnlEncabezado
-            // 
             pnlEncabezado.Controls.Add(lblTitulo);
             pnlEncabezado.Controls.Add(lblSubtitulo);
             pnlEncabezado.BackColor = Color.FromArgb(30, 86, 49);
@@ -71,45 +68,30 @@ namespace EcoResiduos.Presentation
             pnlEncabezado.Location = new Point(0, 0);
             pnlEncabezado.Size = new Size(1000, 64);
             pnlEncabezado.Name = "pnlEncabezado";
-            // 
-            // lblTitulo
-            // 
             lblTitulo.AutoSize = true;
             lblTitulo.Font = new Font("Segoe UI", 15F, FontStyle.Bold);
             lblTitulo.ForeColor = Color.White;
             lblTitulo.Location = new Point(20, 8);
             lblTitulo.Text = "Ubicaciones del mapa";
             lblTitulo.Name = "lblTitulo";
-            // 
-            // lblSubtitulo
-            // 
             lblSubtitulo.AutoSize = true;
             lblSubtitulo.Font = new Font("Segoe UI", 9F);
             lblSubtitulo.ForeColor = Color.FromArgb(200, 230, 210);
             lblSubtitulo.Location = new Point(22, 40);
             lblSubtitulo.Text = "Nodos del plano: puntos ecológicos, zonas sociales, acopio e intersecciones";
             lblSubtitulo.Name = "lblSubtitulo";
-            // 
-            // pnlTabla
-            // 
             pnlTabla.Controls.Add(lblTablaTitulo);
             pnlTabla.Controls.Add(dgvPuntos);
             pnlTabla.BackColor = Color.White;
             pnlTabla.Location = new Point(16, 80);
             pnlTabla.Size = new Size(616, 464);
             pnlTabla.Name = "pnlTabla";
-            // 
-            // lblTablaTitulo
-            // 
             lblTablaTitulo.AutoSize = true;
             lblTablaTitulo.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
             lblTablaTitulo.ForeColor = Color.FromArgb(30, 86, 49);
             lblTablaTitulo.Location = new Point(16, 12);
             lblTablaTitulo.Text = "Ubicaciones registradas";
             lblTablaTitulo.Name = "lblTablaTitulo";
-            // 
-            // dgvPuntos
-            // 
             dgvPuntos.Columns.AddRange(new DataGridViewColumn[] { colId, colNombre, colTipo, colX, colY, colCasas });
             dgvPuntos.AllowUserToAddRows = false;
             dgvPuntos.AllowUserToDeleteRows = false;
@@ -124,51 +106,30 @@ namespace EcoResiduos.Presentation
             dgvPuntos.Size = new Size(588, 406);
             dgvPuntos.Name = "dgvPuntos";
             dgvPuntos.SelectionChanged += dgvPuntos_SelectionChanged;
-            // 
-            // colId
-            // 
             colId.HeaderText = "Id";
             colId.Name = "colId";
             colId.ReadOnly = true;
             colId.Width = 50;
-            // 
-            // colNombre
-            // 
             colNombre.HeaderText = "Nombre";
             colNombre.Name = "colNombre";
             colNombre.ReadOnly = true;
             colNombre.Width = 190;
-            // 
-            // colTipo
-            // 
             colTipo.HeaderText = "Tipo";
             colTipo.Name = "colTipo";
             colTipo.ReadOnly = true;
             colTipo.Width = 125;
-            // 
-            // colX
-            // 
             colX.HeaderText = "X";
             colX.Name = "colX";
             colX.ReadOnly = true;
             colX.Width = 55;
-            // 
-            // colY
-            // 
             colY.HeaderText = "Y";
             colY.Name = "colY";
             colY.ReadOnly = true;
             colY.Width = 55;
-            // 
-            // colCasas
-            // 
             colCasas.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
             colCasas.HeaderText = "Casas";
             colCasas.Name = "colCasas";
             colCasas.ReadOnly = true;
-            // 
-            // pnlFormulario
-            // 
             pnlFormulario.Controls.Add(lblFormTitulo);
             pnlFormulario.Controls.Add(lblId);
             pnlFormulario.Controls.Add(numId);
@@ -192,27 +153,18 @@ namespace EcoResiduos.Presentation
             pnlFormulario.Location = new Point(648, 80);
             pnlFormulario.Size = new Size(336, 464);
             pnlFormulario.Name = "pnlFormulario";
-            // 
-            // lblFormTitulo
-            // 
             lblFormTitulo.AutoSize = true;
             lblFormTitulo.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
             lblFormTitulo.ForeColor = Color.FromArgb(30, 86, 49);
             lblFormTitulo.Location = new Point(16, 12);
             lblFormTitulo.Text = "Datos de la ubicación";
             lblFormTitulo.Name = "lblFormTitulo";
-            // 
-            // lblId
-            // 
             lblId.AutoSize = true;
             lblId.Font = new Font("Segoe UI", 9F);
             lblId.ForeColor = Color.FromArgb(107, 123, 113);
             lblId.Location = new Point(16, 46);
             lblId.Text = "Id";
             lblId.Name = "lblId";
-            // 
-            // numId
-            // 
             numId.Location = new Point(16, 66);
             numId.Maximum = new decimal(new int[] { 1000000, 0, 0, 0 });
             numId.Minimum = new decimal(new int[] { 0, 0, 0, 0 });
@@ -220,52 +172,34 @@ namespace EcoResiduos.Presentation
             numId.Value = new decimal(new int[] { 0, 0, 0, 0 });
             numId.Font = new Font("Segoe UI", 9.75F);
             numId.Name = "numId";
-            // 
-            // lblNombre
-            // 
             lblNombre.AutoSize = true;
             lblNombre.Font = new Font("Segoe UI", 9F);
             lblNombre.ForeColor = Color.FromArgb(107, 123, 113);
             lblNombre.Location = new Point(16, 98);
             lblNombre.Text = "Nombre";
             lblNombre.Name = "lblNombre";
-            // 
-            // txtNombre
-            // 
             txtNombre.BorderStyle = BorderStyle.FixedSingle;
             txtNombre.Font = new Font("Segoe UI", 9.75F);
             txtNombre.Location = new Point(16, 118);
             txtNombre.Size = new Size(304, 25);
             txtNombre.Name = "txtNombre";
-            // 
-            // lblTipo
-            // 
             lblTipo.AutoSize = true;
             lblTipo.Font = new Font("Segoe UI", 9F);
             lblTipo.ForeColor = Color.FromArgb(107, 123, 113);
             lblTipo.Location = new Point(16, 150);
             lblTipo.Text = "Tipo";
             lblTipo.Name = "lblTipo";
-            // 
-            // cbTipo
-            // 
             cbTipo.DropDownStyle = ComboBoxStyle.DropDownList;
             cbTipo.Font = new Font("Segoe UI", 9.75F);
             cbTipo.Location = new Point(16, 170);
             cbTipo.Size = new Size(304, 25);
             cbTipo.Name = "cbTipo";
-            // 
-            // lblX
-            // 
             lblX.AutoSize = true;
             lblX.Font = new Font("Segoe UI", 9F);
             lblX.ForeColor = Color.FromArgb(107, 123, 113);
             lblX.Location = new Point(16, 202);
             lblX.Text = "X (m)";
             lblX.Name = "lblX";
-            // 
-            // numX
-            // 
             numX.DecimalPlaces = 1;
             numX.Location = new Point(16, 222);
             numX.Maximum = new decimal(new int[] { 120, 0, 0, 0 });
@@ -274,18 +208,12 @@ namespace EcoResiduos.Presentation
             numX.Value = new decimal(new int[] { 0, 0, 0, 0 });
             numX.Font = new Font("Segoe UI", 9.75F);
             numX.Name = "numX";
-            // 
-            // lblY
-            // 
             lblY.AutoSize = true;
             lblY.Font = new Font("Segoe UI", 9F);
             lblY.ForeColor = Color.FromArgb(107, 123, 113);
             lblY.Location = new Point(174, 202);
             lblY.Text = "Y (m)";
             lblY.Name = "lblY";
-            // 
-            // numY
-            // 
             numY.DecimalPlaces = 1;
             numY.Location = new Point(174, 222);
             numY.Maximum = new decimal(new int[] { 160, 0, 0, 0 });
@@ -294,18 +222,12 @@ namespace EcoResiduos.Presentation
             numY.Value = new decimal(new int[] { 0, 0, 0, 0 });
             numY.Font = new Font("Segoe UI", 9.75F);
             numY.Name = "numY";
-            // 
-            // lblCasas
-            // 
             lblCasas.AutoSize = true;
             lblCasas.Font = new Font("Segoe UI", 9F);
             lblCasas.ForeColor = Color.FromArgb(107, 123, 113);
             lblCasas.Location = new Point(16, 254);
             lblCasas.Text = "Casas atendidas";
             lblCasas.Name = "lblCasas";
-            // 
-            // numCasas
-            // 
             numCasas.Location = new Point(16, 274);
             numCasas.Maximum = new decimal(new int[] { 96, 0, 0, 0 });
             numCasas.Minimum = new decimal(new int[] { 0, 0, 0, 0 });
@@ -313,9 +235,6 @@ namespace EcoResiduos.Presentation
             numCasas.Value = new decimal(new int[] { 0, 0, 0, 0 });
             numCasas.Font = new Font("Segoe UI", 9.75F);
             numCasas.Name = "numCasas";
-            // 
-            // btnAgregar
-            // 
             btnAgregar.BackColor = Color.FromArgb(46, 125, 79);
             btnAgregar.ForeColor = Color.White;
             btnAgregar.FlatAppearance.BorderSize = 0;
@@ -328,9 +247,6 @@ namespace EcoResiduos.Presentation
             btnAgregar.UseVisualStyleBackColor = false;
             btnAgregar.Name = "btnAgregar";
             btnAgregar.Click += btnAgregar_Click;
-            // 
-            // btnActualizar
-            // 
             btnActualizar.BackColor = Color.White;
             btnActualizar.ForeColor = Color.FromArgb(30, 86, 49);
             btnActualizar.FlatAppearance.BorderColor = Color.FromArgb(46, 125, 79);
@@ -343,9 +259,6 @@ namespace EcoResiduos.Presentation
             btnActualizar.UseVisualStyleBackColor = false;
             btnActualizar.Name = "btnActualizar";
             btnActualizar.Click += btnActualizar_Click;
-            // 
-            // btnEliminar
-            // 
             btnEliminar.BackColor = Color.White;
             btnEliminar.ForeColor = Color.FromArgb(214, 69, 69);
             btnEliminar.FlatAppearance.BorderColor = Color.FromArgb(214, 69, 69);
@@ -358,9 +271,6 @@ namespace EcoResiduos.Presentation
             btnEliminar.UseVisualStyleBackColor = false;
             btnEliminar.Name = "btnEliminar";
             btnEliminar.Click += btnEliminar_Click;
-            // 
-            // btnLimpiar
-            // 
             btnLimpiar.BackColor = Color.White;
             btnLimpiar.ForeColor = Color.FromArgb(30, 86, 49);
             btnLimpiar.FlatAppearance.BorderColor = Color.FromArgb(46, 125, 79);
@@ -373,9 +283,6 @@ namespace EcoResiduos.Presentation
             btnLimpiar.UseVisualStyleBackColor = false;
             btnLimpiar.Name = "btnLimpiar";
             btnLimpiar.Click += btnLimpiar_Click;
-            // 
-            // btnGuardar
-            // 
             btnGuardar.BackColor = Color.FromArgb(46, 125, 79);
             btnGuardar.ForeColor = Color.White;
             btnGuardar.FlatAppearance.BorderSize = 0;
@@ -388,22 +295,13 @@ namespace EcoResiduos.Presentation
             btnGuardar.UseVisualStyleBackColor = false;
             btnGuardar.Name = "btnGuardar";
             btnGuardar.Click += btnGuardar_Click;
-            // 
-            // lblNota
-            // 
             lblNota.Font = new Font("Segoe UI", 8.25F);
             lblNota.ForeColor = Color.FromArgb(107, 123, 113);
             lblNota.Location = new Point(16, 410);
             lblNota.Size = new Size(304, 34);
             lblNota.Text = "Coordenadas en metros: X de 0 a 120 y Y de 0 a 160.";
             lblNota.Name = "lblNota";
-            // 
-            // errorProvider
-            // 
             errorProvider.ContainerControl = this;
-            // 
-            // FrPuntos
-            // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(244, 247, 243);

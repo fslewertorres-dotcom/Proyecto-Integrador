@@ -2,7 +2,6 @@ using EcoResiduos.Domain;
 
 namespace EcoResiduos.Infraestructure
 {
-    /// <summary>Guarda quién inició sesión, para que cualquier formulario lo consulte.</summary>
     public static class Sesion
     {
         public static Usuario? UsuarioActual { get; private set; }

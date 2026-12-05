@@ -4,16 +4,11 @@ using EcoResiduos.Infraestructure;
 
 namespace EcoResiduos.Services
 {
-    /// <summary>
-    /// Reglas para administrar usuarios. El formulario solo muestra y captura datos;
-    /// todas las validaciones están aquí (separación de responsabilidades).
-    /// </summary>
     public class ServicioUsuarios
     {
         public const int LongitudMinimaContrasena = 6;
         public static readonly string[] Roles = { "Administrador", "Operario" };
 
-        /// <summary>El conjunto tiene una sola administración: solo puede existir un usuario Administrador.</summary>
         private const string MensajeUnSoloAdministrador =
             "Solo puede haber un administrador. Los demás usuarios deben ser operarios.";
 
@@ -41,7 +36,6 @@ namespace EcoResiduos.Services
             return usuario;
         }
 
-        /// <summary>Si la contraseña se deja vacía, se conserva la anterior.</summary>
         public Usuario Actualizar(long id, string nombreUsuario, string nombreCompleto, string rol,
                                   string contrasena, string confirmacion, Usuario usuarioActual)
         {
@@ -60,7 +54,6 @@ namespace EcoResiduos.Services
                     throw new ValidacionException("No puede quitarse a sí mismo el rol de administrador.");
             }
 
-            // El rol es una clase (Administrador u Operario), así que se crea un objeto nuevo del tipo correcto.
             Usuario actualizado = NuevaInstancia(rol);
             actualizado.Id = id;
             actualizado.NombreUsuario = nombreUsuario.Trim();
@@ -103,7 +96,6 @@ namespace EcoResiduos.Services
             if (nombre.Contains(Formato.Separador) || nombreCompleto.Contains(Formato.Separador))
                 throw new ValidacionException("Los nombres no pueden tener ';' (es el separador del archivo).");
 
-            // Se busca si otro usuario ya tiene ese nombre
             Usuario? mismoNombre = null;
             foreach (Usuario u in _usuarios.GetAll())
             {

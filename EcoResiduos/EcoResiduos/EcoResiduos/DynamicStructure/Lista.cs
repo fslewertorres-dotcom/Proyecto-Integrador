@@ -15,11 +15,6 @@ namespace EcoResiduos.DynamicStructure
         }
     }
 
-   
-    /// Lista doblemente enlazada propia (la del proyecto de Estructura de Datos, mejorada).
-    /// REFACTOR respecto a la versión anterior:
-    
-
     public class Lista<T> : IListOperation<T>, IEnumerable<T>
     {
         private Node<T>? _head;
@@ -36,7 +31,6 @@ namespace EcoResiduos.DynamicStructure
             get { return _head == null; }
         }
 
-        // ------------------ Operaciones básicas ------------------
         public void Add(T data)
         {
             var n = new Node<T>(data);
@@ -73,7 +67,6 @@ namespace EcoResiduos.DynamicStructure
                 Desenlazar(temp);
         }
 
-        /// Saca el nodo de la cadena uniendo su anterior con su siguiente
         private void Desenlazar(Node<T> nodo)
         {
             if (nodo.Back == null) _head = nodo.Next; else nodo.Back.Next = nodo.Next;
@@ -105,7 +98,6 @@ namespace EcoResiduos.DynamicStructure
             _count = 0;
         }
 
-        /// Copia la lista a un arreglo (los algoritmos de ordenamiento trabajan sobre arreglos).
         public T[] ToArray()
         {
             var arreglo = new T[_count];

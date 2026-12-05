@@ -17,7 +17,7 @@ namespace EcoResiduos.Presentation
             cbTipo.DataSource = Enum.GetValues<TipoPunto>();
             CargarTabla();
             if (_ctx.Puntos.Count == 0) Limpiar();
-            else dgvPuntos_SelectionChanged(dgvPuntos, EventArgs.Empty);   // muestra la fila seleccionada
+            else dgvPuntos_SelectionChanged(dgvPuntos, EventArgs.Empty);
         }
 
         private void CargarTabla()

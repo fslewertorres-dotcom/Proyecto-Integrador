@@ -2,7 +2,6 @@ using EcoResiduos.Contracts;
 
 namespace EcoResiduos.Domain
 {
-    /// <summary>Registro histórico: un contenedor se vació en cierta fecha.</summary>
     public class Recoleccion : IEntity<long>, IFactory<Recoleccion>, ISerialize<Recoleccion>
     {
         public long Id { get; set; }

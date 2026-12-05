@@ -1,9 +1,5 @@
 namespace EcoResiduos.Tools
 {
-    /// <summary>
-    /// Colores y estilos del programa, en un solo lugar.
-    /// Paleta "ecológica": verdes para la interfaz, ámbar para la ruta y rojo/amarillo para las alertas.
-    /// </summary>
     internal static class Tema
     {
         public static readonly Color VerdeOscuro = Color.FromArgb(30, 86, 49);
@@ -18,7 +14,6 @@ namespace EcoResiduos.Tools
         public static readonly Color Amarillo = Color.FromArgb(242, 201, 76);
         public static readonly Color Azul = Color.FromArgb(47, 102, 144);
 
-        /// <summary>Le da a una tabla el estilo del programa: encabezado verde y filas alternas.</summary>
         public static void EstilizarTabla(DataGridView tabla)
         {
             tabla.BorderStyle = BorderStyle.None;
@@ -44,7 +39,6 @@ namespace EcoResiduos.Tools
             tabla.RowHeadersVisible = false;
         }
 
-        /// <summary>Menú y barra de estado con los colores del programa.</summary>
         public static void EstilizarMenu(MenuStrip menu)
         {
             menu.Renderer = new ToolStripProfessionalRenderer(new ColoresMenu());
@@ -71,7 +65,6 @@ namespace EcoResiduos.Tools
                 item.ForeColor = Texto;
         }
 
-        /// <summary>Colores que usa el menú (al pasar el mouse, al abrir, fondo de las listas, etc.).</summary>
         private class ColoresMenu : ProfessionalColorTable
         {
             public override Color MenuStripGradientBegin { get { return VerdeOscuro; } }

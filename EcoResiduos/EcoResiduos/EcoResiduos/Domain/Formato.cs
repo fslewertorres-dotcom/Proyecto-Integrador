@@ -2,9 +2,6 @@ using System.Globalization;
 
 namespace EcoResiduos.Domain
 {
-    /// <summary>
-    /// Ayudas para leer y escribir los .txt siempre igual, sin importar la configuración regional del PC.
-    /// </summary>
     public static class Formato
     {
         public const char Separador = ';';
@@ -28,7 +25,6 @@ namespace EcoResiduos.Domain
             return DateTime.ParseExact(texto.Trim(), FormatoFecha, Inv);
         }
 
-        /// <summary>Divide una línea y verifica que tenga la cantidad de campos esperada.</summary>
         public static string[] Campos(string linea, int esperados, string entidad)
         {
             string[] campos = linea.Split(Separador);

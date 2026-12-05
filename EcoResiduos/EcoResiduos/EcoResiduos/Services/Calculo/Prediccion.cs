@@ -2,22 +2,9 @@ using EcoResiduos.Domain;
 
 namespace EcoResiduos.Services.Calculo
 {
-    /// <summary>
-    /// PREDICCIÓN DE LLENADO con una integral en el tiempo:
-    ///
-    ///     Litros generados entre t0 y t1  =  ∫ G(lugar, día(t), hora(t)) dt
-    ///
-    /// Como G cambia con la hora, no se puede hacer "litros libres ÷ tasa". Se integra numéricamente
-    /// con la REGLA DE SIMPSON en tramos de 15 minutos:
-    ///
-    ///     ∫[a,b] f(t) dt ≈ (b − a)/6 · [ f(a) + 4·f((a+b)/2) + f(b) ]
-    ///
-    /// y se avanza tramo a tramo hasta que lo acumulado iguala los litros libres del contenedor.
-    /// </summary>
     public static class Prediccion
     {
         public const double PasoHoras = 0.25;
-        /// <summary>Si no se llena en una semana se considera "no urgente" (infinito).</summary>
         public const double HorizonteHoras = 168;
 
         private static double Simpson(TipoPunto tipo, double tasaBase, DateTime inicio, double horas)
@@ -29,7 +16,6 @@ namespace EcoResiduos.Services.Calculo
                               + ModeloGeneracion.Tasa(tipo, tasaBase, fin));
         }
 
-        /// <summary>∫ G dt desde "desde" durante "horas" (Simpson compuesto).</summary>
         public static double LitrosGenerados(TipoPunto tipo, double tasaBase, DateTime desde, double horas)
         {
             if (horas <= 0) return 0;
@@ -41,7 +27,6 @@ namespace EcoResiduos.Services.Calculo
             return total;
         }
 
-        /// <summary>Horas que faltan para que el contenedor se llene (infinito si no se llena en una semana).</summary>
         public static double HorasParaLlenarse(Contenedor c, TipoPunto tipo, DateTime desde)
         {
             double libres = c.LitrosLibres;
@@ -52,13 +37,12 @@ namespace EcoResiduos.Services.Calculo
             {
                 double tramo = Simpson(tipo, c.TasaBaseLitrosHora, desde.AddHours(t), PasoHoras);
                 if (tramo > 0 && acumulado + tramo >= libres)
-                    return t + PasoHoras * (libres - acumulado) / tramo;   // interpolación dentro del tramo
+                    return t + PasoHoras * (libres - acumulado) / tramo;
                 acumulado += tramo;
             }
             return double.PositiveInfinity;
         }
 
-        /// <summary>Estimación ingenua con tasa constante, para mostrar la diferencia con la integral.</summary>
         public static double HorasConTasaConstante(Contenedor c)
         {
             return c.TasaBaseLitrosHora <= 0 ? double.PositiveInfinity : c.LitrosLibres / c.TasaBaseLitrosHora;

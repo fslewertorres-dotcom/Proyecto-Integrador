@@ -18,17 +18,8 @@ namespace EcoResiduos.Presentation
             ActualizarEstado();
         }
 
-        /// <summary>
-        /// true cuando el usuario eligió Archivo → Salir: se cierra la sesión y Program vuelve a mostrar el login.
-        /// Si cierra la ventana con la X, queda en false y el programa termina.
-        /// </summary>
         public bool VolverAlLogin { get; private set; }
 
-        // ========================= FONDO DE LA VENTANA =========================
-        // El área donde se abren los formularios hijos es blanca y en el centro
-        // se dibuja el símbolo de reciclaje con el nombre del programa debajo.
-
-        /// <summary>Busca el área de los formularios hijos (MdiClient) y le pone el fondo blanco.</summary>
         private void PrepararFondo()
         {
             foreach (Control control in Controls)
@@ -44,7 +35,6 @@ namespace EcoResiduos.Presentation
             }
         }
 
-        /// <summary>Al cambiar el tamaño se vuelve a pintar, para que el logo quede centrado.</summary>
         private void AreaHijos_Resize(object? sender, EventArgs e)
         {
             if (_areaHijos != null) _areaHijos.Invalidate();
@@ -59,7 +49,6 @@ namespace EcoResiduos.Presentation
             using (Font icono = new Font("Segoe UI Symbol", 48F))
             using (Font titulo = new Font("Segoe UI", 26F, FontStyle.Bold))
             {
-                // Alto de las dos líneas juntas, para centrarlas en la ventana
                 float altoBloque = g.MeasureString("♻", icono).Height + g.MeasureString("EcoResiduos", titulo).Height;
                 float y = (todo.Height - altoBloque) / 2;
 
@@ -68,7 +57,6 @@ namespace EcoResiduos.Presentation
             }
         }
 
-        /// <summary>Escribe una línea centrada a lo ancho y devuelve dónde empieza la siguiente.</summary>
         private static float DibujarCentrado(Graphics g, string texto, Font fuente, Color color, int anchoArea, float y)
         {
             SizeF tamano = g.MeasureString(texto, fuente);
@@ -79,7 +67,6 @@ namespace EcoResiduos.Presentation
             return y + tamano.Height;
         }
 
-        /// <summary>Polimorfismo: cada tipo de usuario dice qué puede hacer, y el menú se arma con eso.</summary>
         private void AplicarPermisos()
         {
             Usuario? usuario = Sesion.UsuarioActual;
@@ -89,7 +76,6 @@ namespace EcoResiduos.Presentation
             Text = $"EcoResiduos — {usuario}";
         }
 
-        /// <summary>Los formularios hijos la llaman cuando cambia el reloj de simulación.</summary>
         public void ActualizarEstado()
         {
             DateTime reloj = Contexto.Instancia.Reloj;
@@ -118,7 +104,6 @@ namespace EcoResiduos.Presentation
             }
         }
 
-        /// <summary>Archivo → Salir: cierra la sesión y vuelve al formulario de inicio de sesión.</summary>
         private void mnuSalir_Click(object? sender, EventArgs e)
         {
             VolverAlLogin = true;
@@ -146,7 +131,6 @@ namespace EcoResiduos.Presentation
                 }
             }
 
-            // Si al final no se cerró, el usuario sigue en la sesión: no hay que volver al login.
             if (e.Cancel) VolverAlLogin = false;
         }
     }

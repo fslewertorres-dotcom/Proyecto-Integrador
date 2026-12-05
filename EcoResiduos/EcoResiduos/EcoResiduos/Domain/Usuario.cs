@@ -4,16 +4,11 @@ using EcoResiduos.Contracts;
 
 namespace EcoResiduos.Domain
 {
-    /// <summary>
-    /// Clase abstracta: no existe un "usuario" genérico, solo Administrador u Operario.
-    /// Cada hija decide qué puede hacer (polimorfismo), y el menú principal se arma con eso.
-    /// </summary>
     public abstract class Usuario : IEntity<long>, IFactory<Usuario>, ISerialize<Usuario>
     {
         public long Id { get; set; }
         public string NombreUsuario { get; set; } = string.Empty;
         public string NombreCompleto { get; set; } = string.Empty;
-        /// <summary>Nunca se guarda la contraseña, solo su hash SHA-256.</summary>
         public string HashContrasena { get; set; } = string.Empty;
 
         public abstract string Rol { get; }

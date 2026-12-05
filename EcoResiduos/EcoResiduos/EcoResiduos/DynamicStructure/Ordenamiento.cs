@@ -1,18 +1,7 @@
 namespace EcoResiduos.DynamicStructure
 {
-    
-    /// Algoritmos propios de ordenamiento y búsqueda. Devuelven el número de comparaciones
-    /// para poder compararlos en la práctica con el análisis Big-O.
-   
     public static class Ordenamiento
     {
-       
-        /// QuickSort con partición de Hoare y pivote en el CENTRO.
-        /// Promedio O(n log n), peor caso O(n²).
-        /// Se usa el pivote central porque el histórico casi siempre viene ordenado por fecha:
-        /// con el pivote en el extremo, un arreglo ya ordenado cae en el peor caso O(n²).
-        /// Para no desbordar la pila, se hace recursión solo sobre la parte más pequeña.
-       
         public static long QuickSort<T>(T[] arreglo, Comparison<T> comparar)
         {
             long comparaciones = 0;
@@ -53,16 +42,11 @@ namespace EcoResiduos.DynamicStructure
             }
         }
 
-        /// <summary>
-        /// Búsqueda binaria O(log n). REQUIERE el arreglo ordenado por la misma clave.
-        /// Devuelve la PRIMERA posición cuya clave es mayor o igual a la buscada
-        /// (o arreglo.Length si no hay ninguna). Así sirve para buscar "la primera recolección de un día".
-        /// </summary>
         public static int BusquedaBinaria<T, K>(T[] arreglo, K clave, Func<T, K> obtenerClave, out int comparaciones)
             where K : IComparable<K>
         {
             comparaciones = 0;
-            int izq = 0, der = arreglo.Length;   // intervalo [izq, der)
+            int izq = 0, der = arreglo.Length;
             while (izq < der)
             {
                 int medio = izq + (der - izq) / 2;

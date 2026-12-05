@@ -3,16 +3,11 @@ using EcoResiduos.Tools;
 
 namespace EcoResiduos.Presentation
 {
-    /// <summary>
-    /// Gráfico de barras sencillo: el nivel proyectado (%) de un contenedor cada 3 horas.
-    /// Verde menos de 50 %, amarillo de 50 a 80 %, rojo 80 % o más.
-    /// </summary>
     public class GraficoNivel : Panel
     {
         private double[] _valores = new double[0];
         private string[] _etiquetas = new string[0];
 
-        // Se asigna en tiempo de ejecución (FrPrediccion), no desde el diseñador.
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public string Titulo { get; set; } = "Nivel proyectado en las próximas 24 horas";
 
@@ -43,12 +38,10 @@ namespace EcoResiduos.Presentation
 
             g.DrawString(Titulo, fuenteTitulo, pincelTitulo, 16, 12);
 
-            // Zona del gráfico
             int izquierda = 50, arriba = 50, derecha = Width - 20, abajo = Height - 40;
             int alto = abajo - arriba;
             if (alto <= 0 || derecha <= izquierda) return;
 
-            // Líneas guía: 0 %, 50 %, 80 % y 100 %
             int[] guias = { 0, 50, 80, 100 };
             foreach (int porcentaje in guias)
             {
@@ -63,7 +56,6 @@ namespace EcoResiduos.Presentation
                 return;
             }
 
-            // Barras
             float anchoEspacio = (derecha - izquierda) / (float)_valores.Length;
             float anchoBarra = anchoEspacio * 0.6f;
             for (int i = 0; i < _valores.Length; i++)

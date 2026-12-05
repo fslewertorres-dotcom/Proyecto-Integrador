@@ -45,9 +45,6 @@ namespace EcoResiduos.Presentation
             pnlTabla.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvHistorico).BeginInit();
             SuspendLayout();
-            // 
-            // pnlEncabezado
-            // 
             pnlEncabezado.Controls.Add(lblTitulo);
             pnlEncabezado.Controls.Add(lblSubtitulo);
             pnlEncabezado.BackColor = Color.FromArgb(30, 86, 49);
@@ -55,27 +52,18 @@ namespace EcoResiduos.Presentation
             pnlEncabezado.Location = new Point(0, 0);
             pnlEncabezado.Size = new Size(1000, 64);
             pnlEncabezado.Name = "pnlEncabezado";
-            // 
-            // lblTitulo
-            // 
             lblTitulo.AutoSize = true;
             lblTitulo.Font = new Font("Segoe UI", 15F, FontStyle.Bold);
             lblTitulo.ForeColor = Color.White;
             lblTitulo.Location = new Point(20, 8);
             lblTitulo.Text = "Histórico de recolecciones";
             lblTitulo.Name = "lblTitulo";
-            // 
-            // lblSubtitulo
-            // 
             lblSubtitulo.AutoSize = true;
             lblSubtitulo.Font = new Font("Segoe UI", 9F);
             lblSubtitulo.ForeColor = Color.FromArgb(200, 230, 210);
             lblSubtitulo.Location = new Point(22, 40);
             lblSubtitulo.Text = "Cada vez que se vacía un contenedor queda registrado aquí";
             lblSubtitulo.Name = "lblSubtitulo";
-            // 
-            // pnlFiltros
-            // 
             pnlFiltros.Controls.Add(lblOrdenar);
             pnlFiltros.Controls.Add(cbCampo);
             pnlFiltros.Controls.Add(cbSentido);
@@ -88,34 +76,22 @@ namespace EcoResiduos.Presentation
             pnlFiltros.Location = new Point(16, 80);
             pnlFiltros.Size = new Size(968, 64);
             pnlFiltros.Name = "pnlFiltros";
-            // 
-            // lblOrdenar
-            // 
             lblOrdenar.AutoSize = true;
             lblOrdenar.Font = new Font("Segoe UI", 9F);
             lblOrdenar.ForeColor = Color.FromArgb(107, 123, 113);
             lblOrdenar.Location = new Point(14, 23);
             lblOrdenar.Text = "Ordenar por";
             lblOrdenar.Name = "lblOrdenar";
-            // 
-            // cbCampo
-            // 
             cbCampo.DropDownStyle = ComboBoxStyle.DropDownList;
             cbCampo.Font = new Font("Segoe UI", 9.75F);
             cbCampo.Location = new Point(92, 19);
             cbCampo.Size = new Size(130, 25);
             cbCampo.Name = "cbCampo";
-            // 
-            // cbSentido
-            // 
             cbSentido.DropDownStyle = ComboBoxStyle.DropDownList;
             cbSentido.Font = new Font("Segoe UI", 9.75F);
             cbSentido.Location = new Point(230, 19);
             cbSentido.Size = new Size(120, 25);
             cbSentido.Name = "cbSentido";
-            // 
-            // btnOrdenar
-            // 
             btnOrdenar.BackColor = Color.FromArgb(46, 125, 79);
             btnOrdenar.ForeColor = Color.White;
             btnOrdenar.FlatAppearance.BorderSize = 0;
@@ -128,26 +104,17 @@ namespace EcoResiduos.Presentation
             btnOrdenar.UseVisualStyleBackColor = false;
             btnOrdenar.Name = "btnOrdenar";
             btnOrdenar.Click += btnOrdenar_Click;
-            // 
-            // lblBuscar
-            // 
             lblBuscar.AutoSize = true;
             lblBuscar.Font = new Font("Segoe UI", 9F);
             lblBuscar.ForeColor = Color.FromArgb(107, 123, 113);
             lblBuscar.Location = new Point(500, 23);
             lblBuscar.Text = "Buscar día";
             lblBuscar.Name = "lblBuscar";
-            // 
-            // dtpFecha
-            // 
             dtpFecha.Font = new Font("Segoe UI", 9.75F);
             dtpFecha.Format = DateTimePickerFormat.Short;
             dtpFecha.Location = new Point(572, 19);
             dtpFecha.Size = new Size(120, 25);
             dtpFecha.Name = "dtpFecha";
-            // 
-            // btnBuscar
-            // 
             btnBuscar.BackColor = Color.White;
             btnBuscar.ForeColor = Color.FromArgb(30, 86, 49);
             btnBuscar.FlatAppearance.BorderColor = Color.FromArgb(46, 125, 79);
@@ -160,9 +127,6 @@ namespace EcoResiduos.Presentation
             btnBuscar.UseVisualStyleBackColor = false;
             btnBuscar.Name = "btnBuscar";
             btnBuscar.Click += btnBuscar_Click;
-            // 
-            // btnRecargar
-            // 
             btnRecargar.BackColor = Color.White;
             btnRecargar.ForeColor = Color.FromArgb(30, 86, 49);
             btnRecargar.FlatAppearance.BorderColor = Color.FromArgb(46, 125, 79);
@@ -175,26 +139,17 @@ namespace EcoResiduos.Presentation
             btnRecargar.UseVisualStyleBackColor = false;
             btnRecargar.Name = "btnRecargar";
             btnRecargar.Click += btnRecargar_Click;
-            // 
-            // lblInfo
-            // 
             lblInfo.Font = new Font("Segoe UI", 9.75F);
             lblInfo.ForeColor = Color.FromArgb(30, 86, 49);
             lblInfo.Location = new Point(16, 152);
             lblInfo.Size = new Size(968, 22);
             lblInfo.Text = "";
             lblInfo.Name = "lblInfo";
-            // 
-            // pnlTabla
-            // 
             pnlTabla.Controls.Add(dgvHistorico);
             pnlTabla.BackColor = Color.White;
             pnlTabla.Location = new Point(16, 180);
             pnlTabla.Size = new Size(968, 364);
             pnlTabla.Name = "pnlTabla";
-            // 
-            // dgvHistorico
-            // 
             dgvHistorico.Columns.AddRange(new DataGridViewColumn[] { colId, colFecha, colDia, colContenedor, colDescripcion, colLitros, colKg, colOperario });
             dgvHistorico.AllowUserToAddRows = false;
             dgvHistorico.AllowUserToDeleteRows = false;
@@ -208,65 +163,38 @@ namespace EcoResiduos.Presentation
             dgvHistorico.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvHistorico.Size = new Size(944, 340);
             dgvHistorico.Name = "dgvHistorico";
-            // 
-            // colId
-            // 
             colId.HeaderText = "Id";
             colId.Name = "colId";
             colId.ReadOnly = true;
             colId.Width = 60;
-            // 
-            // colFecha
-            // 
             colFecha.HeaderText = "Fecha";
             colFecha.Name = "colFecha";
             colFecha.ReadOnly = true;
             colFecha.Width = 130;
-            // 
-            // colDia
-            // 
             colDia.HeaderText = "Dia";
             colDia.Name = "colDia";
             colDia.ReadOnly = true;
             colDia.Width = 90;
-            // 
-            // colContenedor
-            // 
             colContenedor.HeaderText = "Contenedor";
             colContenedor.Name = "colContenedor";
             colContenedor.ReadOnly = true;
             colContenedor.Width = 90;
-            // 
-            // colDescripcion
-            // 
             colDescripcion.HeaderText = "Descripcion";
             colDescripcion.Name = "colDescripcion";
             colDescripcion.ReadOnly = true;
             colDescripcion.Width = 290;
-            // 
-            // colLitros
-            // 
             colLitros.HeaderText = "Litros";
             colLitros.Name = "colLitros";
             colLitros.ReadOnly = true;
             colLitros.Width = 80;
-            // 
-            // colKg
-            // 
             colKg.HeaderText = "Kg";
             colKg.Name = "colKg";
             colKg.ReadOnly = true;
             colKg.Width = 70;
-            // 
-            // colOperario
-            // 
             colOperario.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
             colOperario.HeaderText = "Operario";
             colOperario.Name = "colOperario";
             colOperario.ReadOnly = true;
-            // 
-            // FrHistorico
-            // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(244, 247, 243);

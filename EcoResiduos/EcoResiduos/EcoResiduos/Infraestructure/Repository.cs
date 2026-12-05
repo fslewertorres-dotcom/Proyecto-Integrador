@@ -5,8 +5,6 @@ using EcoResiduos.Persistence;
 
 namespace EcoResiduos.Infraestructure
 {
-    
-   
     public class Repository<T, E> : IRepository<T, E>, IUnitOfWork
         where T : class, IFactory<T>, IEntity<E>, ISerialize<T>
         where E : notnull
@@ -32,10 +30,6 @@ namespace EcoResiduos.Infraestructure
             get { return _cache.Count; }
         }
 
-        /// <summary>
-        /// Contador de cambios: sube cada vez que se agrega, actualiza o elimina un registro.
-        /// El mapa lo usa para saber si los datos cambiaron mientras estaba en otra ventana.
-        /// </summary>
         public int Version { get; private set; }
 
         public void Add(T entity)
@@ -49,7 +43,6 @@ namespace EcoResiduos.Infraestructure
 
         public void Update(T entity)
         {
-            // Búsqueda lineal de la posición del registro con ese Id
             int posicion = -1;
             int i = 0;
             foreach (T dato in _cache)

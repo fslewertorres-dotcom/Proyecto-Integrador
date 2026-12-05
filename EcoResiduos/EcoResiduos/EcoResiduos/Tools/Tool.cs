@@ -4,12 +4,8 @@ namespace EcoResiduos.Tools
 {
     internal static class Tool
     {
-        /// <summary>
-        /// Abre un formulario hijo del MDI centrado en la ventana principal, o lo trae al frente si ya está abierto.
-        /// </summary>
         public static void openForm<TForm>(Form parent) where TForm : Form, new()
         {
-            // Se busca si el formulario ya está abierto
             TForm? form = null;
             foreach (Form abierto in Application.OpenForms)
             {
@@ -32,14 +28,12 @@ namespace EcoResiduos.Tools
             {
                 form.WindowState = FormWindowState.Normal;
                 form.BringToFront();
-                form.Activate();   // dispara Activated (el mapa se actualiza al volver a él)
+                form.Activate();
             }
         }
 
-        /// <summary>Calcula la posición para que el formulario quede en el centro del área del MDI.</summary>
         private static Point PosicionCentrada(Form parent, Form hijo)
         {
-            // El área donde se abren los hijos es el control MdiClient de la ventana principal
             MdiClient? area = null;
             foreach (Control control in parent.Controls)
             {
@@ -56,7 +50,6 @@ namespace EcoResiduos.Tools
             return new Point(x, y);
         }
 
-        /// <summary>Muestra un error de forma amigable. Las excepciones propias se muestran como advertencia.</summary>
         public static void MostrarError(Exception ex)
         {
             if (ex is ValidacionException || ex is AutenticacionException)
@@ -73,7 +66,6 @@ namespace EcoResiduos.Tools
             return respuesta == DialogResult.Yes;
         }
 
-        /// <summary>Asigna un valor a un NumericUpDown sin salirse de su mínimo y máximo.</summary>
         public static void AsignarSeguro(NumericUpDown control, double valor)
         {
             decimal v = (decimal)valor;
@@ -82,10 +74,6 @@ namespace EcoResiduos.Tools
             control.Value = v;
         }
 
-        /// <summary>
-        /// REFACTOR de showProgressbar: antes usaba Thread.Sleep en un ciclo y congelaba la ventana.
-        /// Ahora es asíncrono: muestra una barra en la barra de estado mientras corre el trabajo.
-        /// </summary>
         public static async Task MostrarProgresoAsync(StatusStrip strip, string mensaje, Func<Task> trabajo)
         {
             var label = new ToolStripStatusLabel(mensaje);

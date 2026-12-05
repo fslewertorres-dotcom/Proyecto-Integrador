@@ -5,7 +5,6 @@ using EcoResiduos.Services.Calculo;
 
 namespace EcoResiduos.Services
 {
-    /// <summary>Operaciones del día a día: vaciar contenedores y simular el paso del tiempo.</summary>
     public class ServicioRecoleccion
     {
         private readonly Contexto _ctx;
@@ -15,7 +14,6 @@ namespace EcoResiduos.Services
             _ctx = contexto;
         }
 
-        /// <summary>Vacía un contenedor y deja el registro en el histórico (con la hora del reloj de simulación).</summary>
         public Recoleccion Registrar(Contenedor contenedor, long operarioId)
         {
             if (contenedor.NivelLitros <= 0)
@@ -40,10 +38,6 @@ namespace EcoResiduos.Services
             return Task.WhenAll(_ctx.Recolecciones.CommitAsync(), _ctx.Contenedores.CommitAsync(), _ctx.GuardarRelojAsync());
         }
 
-        /// <summary>
-        /// Avanza el reloj y llena los contenedores con la integral de la generación.
-        /// Devuelve los litros que se desbordaron (lo que no cupo).
-        /// </summary>
         public double SimularTiempo(double horas)
         {
             if (horas <= 0) throw new ValidacionException("Las horas a simular deben ser mayores que cero.");

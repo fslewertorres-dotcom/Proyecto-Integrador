@@ -1,12 +1,5 @@
 namespace EcoResiduos.DynamicStructure
 {
-  
-    /// Cola de prioridad implementada como MIN-HEAP binario sobre un arreglo.
-    /// Sale primero el elemento con MENOR prioridad (menos horas para llenarse = más urgente).
-
-    /// Se prefirió a una lista ordenada (insertar O(n)) porque los contenedores cambian de prioridad
-    /// todo el tiempo y Dijkstra también la usa muchas veces.
-   
     public class ColaPrioridad<T>
     {
         private T[] _elementos;
@@ -59,7 +52,6 @@ namespace EcoResiduos.DynamicStructure
             return primero;
         }
 
-        /// Sube el elemento mientras sea menor que su padre.
         private void Subir(int i)
         {
             while (i > 0)
@@ -71,7 +63,6 @@ namespace EcoResiduos.DynamicStructure
             }
         }
 
-        /// Baja el elemento mientras alguno de sus hijos sea menor.
         private void Bajar(int i)
         {
             while (true)

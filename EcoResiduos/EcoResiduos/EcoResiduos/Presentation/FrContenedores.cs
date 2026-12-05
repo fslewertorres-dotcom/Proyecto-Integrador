@@ -17,7 +17,6 @@ namespace EcoResiduos.Presentation
             cbTipo.DataSource = Enum.GetValues<TipoResiduo>();
             cbPunto.DisplayMember = nameof(PuntoRecoleccion.Nombre);
             cbPunto.ValueMember = nameof(PuntoRecoleccion.Id);
-            // Solo los puntos que pueden tener contenedores
             List<PuntoRecoleccion> puntos = new List<PuntoRecoleccion>();
             foreach (PuntoRecoleccion p in _ctx.Puntos.GetAll())
             {
@@ -26,7 +25,7 @@ namespace EcoResiduos.Presentation
             cbPunto.DataSource = puntos;
             CargarTabla();
             if (_ctx.Contenedores.Count == 0) Limpiar();
-            else dgvContenedores_SelectionChanged(dgvContenedores, EventArgs.Empty);   // muestra la fila seleccionada
+            else dgvContenedores_SelectionChanged(dgvContenedores, EventArgs.Empty);
         }
 
         private void CargarTabla()
@@ -130,7 +129,6 @@ namespace EcoResiduos.Presentation
             {
                 if (!_ctx.Contenedores.Exist(id))
                     throw new ValidacionException($"No existe un contenedor con el Id {id}.");
-                // Si el contenedor aparece en el histórico no se puede borrar
                 bool tieneRecolecciones = false;
                 foreach (Recoleccion r in _ctx.Recolecciones.GetAll())
                 {
